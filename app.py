@@ -1331,6 +1331,8 @@ def render_wspolne_zalecenia_podloze(dane, rep):
         rep.write("* Doprowadzenie do normatywnego poziomu wilgoci w masie poprzez zapewnienie odpowiednich warunków do schnięcia.")
     if dane.get('requires_demolition'):
         rep.write("* **Demontaż starej okładziny.**")
+    if dane.get('partial_tile_removal'):
+        rep.write("* **Demontaż niestabilnych elementów podłogi.**")
     if dane['dilatations_obw_ok'] == "NIE":
         rep.write("* Odtworzenie dylatacji obwodowych.")
     if dane['cracks_klaw'] == "TAK":
@@ -1479,6 +1481,7 @@ def render_wspolne_zalecenia_podloze(dane, rep):
     delay_patching = is_ps275
 
     if dane['holes'] == "TAK" and not delay_patching:
+        ubytki_txt = "Ubytki po skuciu" if dane.get('partial_tile_removal') else "Ubytki"
         kg_z645 = None
         if dane.get('holes_width') and dane.get('holes_length') and dane.get('holes_depth'):
             area_h = (dane['holes_width'] / 100.0) * dane['holes_length']
@@ -1490,14 +1493,14 @@ def render_wspolne_zalecenia_podloze(dane, rep):
         if dane.get('holes_depth') and dane['holes_depth'] >= 1.0:
             if kg_z645 is not None: kg_z645 /= 2.0
             if firma_is_mapei:
-                rep.write(f"* Ubytki zaszpachlować masą **{PRODUCTS['Z 645']['name']}** wymieszaną z piaskiem kwarcowym (dodatek 30%). Czas schnięcia przed klejeniem 12 godzin.")
+                rep.write(f"* {ubytki_txt} zaszpachlować masą **{PRODUCTS['Z 645']['name']}** wymieszaną z piaskiem kwarcowym (dodatek 30%). Czas schnięcia przed klejeniem 12 godzin.")
             elif firma_is_uzin:
                 depth = dane.get('holes_depth', 0)
                 if depth > 3.0:
                     rep.write(f"* ⚠️ Głębokość ubytków ({depth} cm) przekracza maksymalną grubość warstwy **Uzin NC 182** (3 cm). Wymagane warstwowe wypełnienie.")
-                rep.write(f"* Ubytki zaszpachlować masą **{PRODUCTS['Z 645']['name']}** wymieszaną z piaskiem kwarcowym w proporcji 1:1 (maks. grubość warstwy: 3 cm). **Czas schnięcia przed klejeniem: 1,5 godziny.**")
+                rep.write(f"* {ubytki_txt} zaszpachlować masą **{PRODUCTS['Z 645']['name']}** wymieszaną z piaskiem kwarcowym w proporcji 1:1 (maks. grubość warstwy: 3 cm). **Czas schnięcia przed klejeniem: 1,5 godziny.**")
             else:
-                rep.write(f"* Ubytki zaszpachlować masą **{PRODUCTS['Z 645']['name']}** wymieszaną z piaskiem kwarcowym w proporcji 1:1 – czas schnięcia 1 godzina.")
+                rep.write(f"* {ubytki_txt} zaszpachlować masą **{PRODUCTS['Z 645']['name']}** wymieszaną z piaskiem kwarcowym w proporcji 1:1 – czas schnięcia 1 godzina.")
         else:
             if dane.get('holes_use_plasticizer') == "TAK":
                 skip_plasticizer = False
@@ -1505,16 +1508,16 @@ def render_wspolne_zalecenia_podloze(dane, rep):
                 skip_plasticizer = True
             if firma_is_mapei:
                 if skip_plasticizer:
-                    rep.write(f"* Ubytki zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}**. Czas schnięcia min. 1h.")
+                    rep.write(f"* {ubytki_txt} zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}**. Czas schnięcia min. 1h.")
                 else:
-                    rep.write(f"* Ubytki zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}** z dodatkiem plastyfikatora **{PRODUCTS['D 3060']['name']}** (8 kg na 25 kg masy). Czas schnięcia min. 3h.")
+                    rep.write(f"* {ubytki_txt} zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}** z dodatkiem plastyfikatora **{PRODUCTS['D 3060']['name']}** (8 kg na 25 kg masy). Czas schnięcia min. 3h.")
             elif firma_is_uzin:
-                rep.write(f"* Ubytki zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}**. Czas schnięcia przed klejeniem: **1,5 godziny**.")
+                rep.write(f"* {ubytki_txt} zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}**. Czas schnięcia przed klejeniem: **1,5 godziny**.")
             else:
                 if skip_plasticizer:
-                    rep.write(f"* Ubytki zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}**. Czas schnięcia min. 1h. W razie potrzeby użyć siatki zbrojeniowej {PRODUCTS['AR 150']['name']}.")
+                    rep.write(f"* {ubytki_txt} zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}**. Czas schnięcia min. 1h. W razie potrzeby użyć siatki zbrojeniowej {PRODUCTS['AR 150']['name']}.")
                 else:
-                    rep.write(f"* Ubytki zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}** z dodatkiem plastyfikatora **{PRODUCTS['D 3060']['name']}** (7 litrów na 25 kg masy). Czas schnięcia min. 3h. W razie potrzeby użyć siatki zbrojeniowej {PRODUCTS['AR 150']['name']}.")
+                    rep.write(f"* {ubytki_txt} zaszpachlować masą szpachlową **{PRODUCTS['Z 645']['name']}** z dodatkiem plastyfikatora **{PRODUCTS['D 3060']['name']}** (7 litrów na 25 kg masy). Czas schnięcia min. 3h. W razie potrzeby użyć siatki zbrojeniowej {PRODUCTS['AR 150']['name']}.")
         
         _add_sand = dane.get('holes_depth') and dane['holes_depth'] >= 1.0
         if kg_z645 is not None:
@@ -5798,10 +5801,11 @@ if __name__ == "__main__" and st.runtime.exists():
             
             if sub_substrate in ["podłoże drewniane (parkiet, deska)", "płytki ceramiczne"]:
                 stable = st.session_state.get(f"substrate_stable_{sub_id}")
-                if stable == "NIE":
-                    _force_levelling = True
+                # Drewno niestabilne i skucie całości płytek kończą się wcześniej (demolition_stop).
+                # Tu zostaje tylko: płytki niestabilne -> skucie luźnych fragmentów i zaszpachlowanie ubytków.
+                if stable == "NIE" and sub_substrate == "płytki ceramiczne":
                     _force_holes = True
-                    has_adhesive_residues = True
+            partial_tile_removal = _force_holes
             
             # Pre-resolve leveling variables
             temp_needs_levelling = "NIE"
@@ -5936,7 +5940,15 @@ if __name__ == "__main__" and st.runtime.exists():
             
             hole_details = ""
             holes_depth = None
-            if sub_substrate == "suchy jastrych (knauf, fermacell itp.)":
+            if partial_tile_removal:
+                # Ubytki po skuciu luźnych płytek – wymiary z pól „Głębokość/Szerokość/Długość ubytków”
+                holes = "TAK"
+                if h_depth_f and h_width_f and h_length_f:
+                    hole_details = f" o wymiarach ok. {h_length_f} m x {h_width_f} cm i głębokości {h_depth_f} cm"
+                holes_depth = h_depth_f
+                input_h_width = h_width_f
+                input_h_length = h_length_f
+            elif sub_substrate == "suchy jastrych (knauf, fermacell itp.)":
                 if holes == "TAK":
                     if h_depth_f and h_width_f and h_length_f:
                         hole_details = f" o wymiarach ok. {h_length_f} m x {h_width_f} cm i głębokości {h_depth_f} cm"
@@ -6044,6 +6056,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 "already_levelled": temp_already_levelled,
                 "szpachlowanie_laczen": szpachlowanie_laczen,
                 "requires_demolition": _force_levelling,
+                "partial_tile_removal": partial_tile_removal,
                 "has_adhesive_residues": temp_has_adhesive_residues,
                 "local_leveling": local_leveling,
                 "local_leveling_kg": local_leveling_kg,
