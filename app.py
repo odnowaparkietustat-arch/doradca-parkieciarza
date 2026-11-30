@@ -1145,6 +1145,57 @@ def render_moisture_error(dane, rep, tytul):
         rep.write("* Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci pod masą, konieczność usunięcia masy i doprowadzenia do normatywnego poziomu wilgoci.")
         rep.write("* Bądź, jeśli to możliwe, po usunięciu masy, wykonanie bariery przeciwwilgociowej.")
 
+# --- PODŁOŻE NIESTABILNE (DEMONTAŻ / SKUCIE CAŁOŚCI) – ZAKOŃCZENIE SCENARIUSZA ---
+DEMOLITION_STOP_MESSAGES = {
+    "drewno": "⚠️ **Podłoże wymaga demontażu.** Po demontażu konieczne jest wyrównanie masą samorozlewną. Brak możliwości klejenia okładziny na niestabilnym podłożu.",
+    "plytki": "⚠️ **Konieczność skucia całości płytek.** Po skuciu konieczne jest wyrównanie masą samorozlewną. Brak możliwości klejenia okładziny na niestabilnym podłożu.",
+}
+
+def get_demolition_stop_kind(substrate, stable, ceramic_action):
+    """Zwraca 'drewno' / 'plytki', gdy scenariusz kończy się na demontażu/skuciu całości, inaczej None."""
+    if stable != "NIE":
+        return None
+    if substrate == "podłoże drewniane (parkiet, deska)":
+        return "drewno"
+    if substrate == "płytki ceramiczne" and ceramic_action == "Konieczność skucia całości":
+        return "plytki"
+    return None
+
+def render_demolition_stop(flooring_type, substrate, kind, rep):
+    rep.write(f"**a) oględziny optyczne:** Podłoże pod planowaną okładzinę ({flooring_type}) stanowi {substrate}. **Podłoże nie jest stabilnie związane z podkładem.**")
+    rep.markdown(f"#### **II. Zalecenia techniczne ({flooring_type})**")
+    rep.write("⚠️ **Błąd technologiczny: Brak możliwości klejenia okładziny**")
+    if kind == "drewno":
+        rep.write("* Podłoże drewniane nie jest stabilnie związane z podkładem – brak możliwości klejenia okładziny na tym podłożu.")
+        rep.write("* **Podłoże wymaga demontażu. Po demontażu konieczne jest wyrównanie masą samorozlewną.**")
+    else:
+        rep.write("* Płytki ceramiczne nie są stabilnie związane z podkładem – brak możliwości klejenia okładziny na tym podłożu.")
+        rep.write("* **Konieczność skucia całości płytek. Po skuciu konieczne jest wyrównanie masą samorozlewną.**")
+
+def render_demolition_protocol(nazwa_klienta, miejscowosc, adres, autor, data_badania, flooring_type, substrate, kind, firma):
+    st.divider()
+    insert_header()
+    rep = ReportBuilder()
+    rep.write(f"Dotyczy: Protokół z oględzin inwestycji w obiekcie:\nAdres: {adres}, {miejscowosc}\nDla: {nazwa_klienta}\n\nSzanowni Państwo,\n\nW dniu {data_badania.strftime('%d.%m.%Y')} dokonano wstępnych oględzin podłoża przed przyklejeniem okładziny ({flooring_type}).\n\n")
+    rep.markdown("#### **I. Oględziny i badania**")
+    render_demolition_stop(flooring_type, substrate, kind, rep)
+    rep.write("\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+    st.markdown(rep.get_markdown())
+    st.divider()
+    if EXPORTS_READY:
+        safe_adres = adres.replace(' ', '_').replace('/', '_').replace('.', '')
+        safe_miejscowosc = miejscowosc.replace(' ', '_').replace('/', '_').replace('.', '')
+        safe_klient = nazwa_klienta.replace(' ', '_').replace('/', '_')
+        base_filename = f"{safe_adres}_{safe_miejscowosc}_Protokol_{firma}_{safe_klient}_{data_badania.strftime('%d-%m-%Y')}"
+        col_d1, col_d2 = st.columns(2)
+        with col_d1:
+            docx_file = generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+            st.download_button(label="📄 Pobierz jako plik Word (.docx)", data=docx_file, file_name=f"{base_filename}.docx", mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True)
+        with col_d2:
+            pdf_file = generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+            if pdf_file:
+                st.download_button(label="📕 Pobierz jako plik PDF (.pdf)", data=pdf_file, file_name=f"{base_filename}.pdf", mime="application/pdf", use_container_width=True)
+
 def will_use_pu_primer(dane):
     dec = dane.get('decision_after_cure') or ""
     if "bariery" in dec or "barierą" in dec:
@@ -4637,25 +4688,29 @@ if __name__ == "__main__" and st.runtime.exists():
         stable_index = None if substrate == "podłoże drewniane (parkiet, deska)" else 0
         substrate_stable = st.radio(stable_lbl, ["TAK", "NIE"], index=stable_index, horizontal=True, key=f"substrate_stable_{active_id}")
         if substrate_stable == "NIE":
-            if substrate == "podłoże drewniane (parkiet, deska)":
-                st.warning("⚠️ Podłoże wymaga demontażu. Po demontażu konieczne jest wyrównanie masą samorozlewną.")
-                substrate = st.selectbox("Rodzaj podłoża po demontażu:", ["jastrych cementowy", "jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)", "płyta fundamentowa"], key="sub_after_demo")
-                _force_levelling = True
-            else:
+            ceramic_action = None
+            if substrate == "płytki ceramiczne":
                 st.warning("⚠️ Podłoże ceramiczne nie jest stabilnie związane z podkładem.")
                 ceramic_action = st.radio(
                     "Wybierz sposób postępowania:",
                     ["Konieczność skucia całości", "Skucie luźnych fragmentów i zaszpachlowanie ubytków"],
                     key="ceramic_action"
                 )
-                if ceramic_action == "Konieczność skucia całości":
-                    st.warning("⚠️ Po skuciu całości płytek konieczne jest wyrównanie masą samorozlewną.")
-                    substrate = st.selectbox("Rodzaj podłoża po skuciu:", ["jastrych cementowy", "jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)", "płyta fundamentowa"], key="sub_after_demo")
-                    _force_levelling = True
-                else:
-                    st.info("ℹ️ Skucie luźnych fragmentów ceramicznych i zaszpachlowanie powstałych ubytków.")
-                    _force_holes = True
+            demolition_kind = get_demolition_stop_kind(substrate, substrate_stable, ceramic_action)
+            if demolition_kind:
+                # Scenariusz kończy się komunikatem – brak możliwości klejenia na niestabilnym podłożu
+                st.error(DEMOLITION_STOP_MESSAGES[demolition_kind])
+                if zakres_obszaru == "cała inwestycja":
+                    if st.button(f"GENERUJ PROTOKÓŁ OGLĘDZIN DLA: {flooring_type.upper()}", type="primary", use_container_width=True, key="demolition_generate_btn"):
+                        st.session_state["demolition_generated"] = True
+                    if st.session_state.get("demolition_generated", False):
+                        render_demolition_protocol(nazwa_klienta, miejscowosc, adres, autor, data_badania, flooring_type, substrate, demolition_kind, firma)
+                    st.stop()
+            else:
+                st.info("ℹ️ Skucie luźnych fragmentów ceramicznych i zaszpachlowanie powstałych ubytków.")
+                _force_holes = True
 
+    st.session_state.pop("demolition_generated", None)
     area_m2 = st.number_input("Powierzchnia inwestycji (m²):", min_value=0.0, step=1.0, format="%.1f", value=st.session_state.get(f"input_area_m2_{active_id}"), key=f"input_area_m2_{active_id}")
     substrate_age_val = st.number_input("Wiek podłoża (podaj ilość miesięcy):", min_value=0.0, step=0.5, format="%.1f", value=None, key=f"input_substrate_age_val_{active_id}")
 
@@ -5248,6 +5303,7 @@ if __name__ == "__main__" and st.runtime.exists():
         img_holes = []
         holes_use_plasticizer = "NIE"
         if _force_holes:
+            holes = "TAK"
             st.info("ℹ️ Ubytki po skuciu płytek ceramicznych — podaj wymiary:")
             col_h1, col_h2, col_h3 = st.columns(3)
             with col_h1: h_depth = st.number_input("Głębokość ubytków (cm)", min_value=0.0, value=None, key=f"h_depth_f_{active_id}")
@@ -5603,7 +5659,13 @@ if __name__ == "__main__" and st.runtime.exists():
             
             # Reading the keys from st.session_state with dynamic suffix
             sub_substrate = st.session_state.get(f"input_substrate_{sub_id}", sub["substrate_type"])
-            
+
+            # Podłoże niestabilne (demontaż / skucie całości) – obszar kończy się komunikatem
+            demolition_kind = get_demolition_stop_kind(sub_substrate, st.session_state.get(f"substrate_stable_{sub_id}"), st.session_state.get("ceramic_action"))
+            if demolition_kind:
+                return {"demolition_stop": demolition_kind, "substrate": sub_substrate, "area_name": sub_name, "id": sub_id,
+                        "flooring_type": flooring_type, "materials": [], "images": {}}
+
             sub_area_m2 = st.session_state.get(f"input_area_m2_{sub_id}")
             sub_substrate_age_val = st.session_state.get(f"input_substrate_age_val_{sub_id}")
             stable = None
@@ -6037,6 +6099,8 @@ if __name__ == "__main__" and st.runtime.exists():
             }
 
         def check_validation_for_dane(dane, flooring_type, klej_typ):
+            if dane.get("demolition_stop"):
+                return None, set()
             substrate = dane["substrate"]
             temp_already_levelled = dane["already_levelled"]
             moisture = dane["moisture"]
@@ -6227,7 +6291,9 @@ if __name__ == "__main__" and st.runtime.exists():
                     rep.markdown(f"### **Obszar {idx + 1}: {sub_name} ({sub_substrate})**")
                 
                 # Call the corresponding report generator for the area
-                if flooring_type in ["deska warstwowa", "podłoga laminowana", "lity parkiet", "mozaika drewniana"]:
+                if dane.get("demolition_stop"):
+                    render_demolition_stop(flooring_type, sub_substrate, dane["demolition_stop"], rep)
+                elif flooring_type in ["deska warstwowa", "podłoga laminowana", "lity parkiet", "mozaika drewniana"]:
                     generate_report_deska_warstwowa(dane, rep)
                 elif flooring_type == "deska lita":
                     generate_report_deska_lita(dane, rep)
