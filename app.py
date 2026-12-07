@@ -15,6 +15,7 @@ try:
     EXPORTS_READY = True
 except ImportError:
     EXPORTS_READY = False
+    FPDF = object  # zastępczo – żeby definicja klasy WakolPDF nie przerwała aplikacji, gdy brak bibliotek
 
 # ==========================================
 # 1. KONFIGURACJA STRONY I WSPÓLNE FUNKCJE
@@ -382,7 +383,7 @@ FULL_PU235_1W = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagrun
 FULL_PU235_BARRIER = "* Zalecamy wykonanie **bariery przeciwwilgociowej** poprzez dwukrotne zagruntowanie gruntówką wzmacniającą **WAKOL PU 235**. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **ok. 150 g/m²**. **Czas schnięcia – 4-6 godzin**. 2. warstwa zużycie **ok. 100 g/m²**. **Czas schnięcia – 4-6 godzin**. **Czas klejenia 72 godziny od zagruntowania**."
 FULL_PU280_1W = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – jedna godzina**."
 FULL_PU280_BARRIER = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
-FULL_PU280_BARRIER_PLYTA = "* Z uwagi na grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
+FULL_PU280_BARRIER_PLYTA = "* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
 FULL_D3004 = "* Zagruntować podłoże koncentratem gruntówki dyspersyjnej **WAKOL D 3004**. Proporcje mieszania: 1 część **WAKOL D 3004** + 1 część wody. **Czas schnięcia**: na jastrychach cementowych i betonie po optycznym wyschnięciu **ok. 30 min**. Sposób nanoszenia: wałek do gruntowania microfazer. Zużycie: **ok. 75 g/m²** koncentratu."
 FULL_Z625 = "* Wylać masę wyrównawczą **WAKOL Z 625** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 6,00 – 6,25 litrów wody na 25 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/ mm. Możliwość chodzenia po 2 godzinach. Możliwość klejenia podłóg drewnianych przy warstwie do 5 mm – po 6 godzinach, przy warstwie do 10 mm – po 12 godzinach, przy warstwie 30 mm – po 24 godzinach."
 FULL_Z675 = "* Wylać masę wyrównawczą **WAKOL Z 675** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji ok. 6,0 – 6,5 litrów wody na 25 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/ mm. Możliwość chodzenia po 3 godzinach. Możliwość klejenia okładzin przy warstwie do 2 mm – po 24 godzinach, przy warstwie do 5 mm – po 48 godzinach, przy warstwie do 10 mm – po 72 godzinach."
@@ -639,7 +640,7 @@ PRODUCTS_WAKOL = {
 
 _M_ECO_PU1K_1W = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 200 g/m²**. **Czas schnięcia – 2 godziny**."
 _M_ECO_PU1K_BARRIER = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **200 g/m²**. **Czas schnięcia – 2 godziny**. 2. warstwa **150 g/m²** – **czas schnięcia – 2 godziny**. **Czas do klejenia: 72 godziny od zagruntowania**."
-_M_ECO_PU1K_BARRIER_PLYTA = "* Z uwagi na grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **200 g/m²**. **Czas schnięcia – 2 godziny**. 2. warstwa **150 g/m²** – **czas schnięcia – 2 godziny**. **Czas do klejenia: 72 godziny od zagruntowania**."
+_M_ECO_PU1K_BARRIER_PLYTA = "* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **200 g/m²**. **Czas schnięcia – 2 godziny**. 2. warstwa **150 g/m²** – **czas schnięcia – 2 godziny**. **Czas do klejenia: 72 godziny od zagruntowania**."
 _M_ECO_PU1K_RP = "* Zalecamy zagruntowanie całej powierzchni podłoża gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie ok. 200 g/m². Czas schnięcia 2 godziny. Czas do montażu – 24 godziny."
 _M_PROSFAS = "* Zalecamy aplikację gruntówki wzmacniającej **PROSFAS** wałkiem lub pędzlem. Zużycie **ok. 1,5 kg/m²**. Aplikując **PROSFAS** należy zwrócić uwagę, aby dobrze wchłaniał się w podłoże i unikać powstawania kałuż na powierzchni jastrychu. **Po 7 dniach schnięcia** powierzchnię należy **przeszlifować papierem o gradacji 24 – 40** i dokładnie odkurzyć."
 _M_ECO_PU1K_1W_S = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **ECO PRIM PU 1K**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 200 g/m²**. **Czas schnięcia – 24 godziny**."
@@ -700,7 +701,7 @@ _U_PE412_1W ="* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntow
 _U_PE412_BARRIER = "* Zalecamy wykonanie **bariery przeciwwilgociowej** poprzez dwukrotne zagruntowanie gruntówką poliuretanową **Uzin PE 412**. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **ok. 150 g/m²**. **Czas schnięcia – 12 godzin**. 2. warstwa zużycie **ok. 100 g/m²**. **Czas schnięcia – 12 godzin**. **Czas klejenia 72 godziny od zagruntowania**."
 _U_PE414_1W ="* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – jedna godzina**."
 _U_PE414_BARRIER = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
-_U_PE414_BARRIER_PLYTA = "* Z uwagi na grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
+_U_PE414_BARRIER_PLYTA = "* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
 _U_PE414_RP = "* Zalecamy zagruntowanie całej powierzchni podłoża gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie ok. 200 g/m². Czas schnięcia 1 godzina. Czas do montażu – 24 godziny."
 _U_PLYTA_RP = "* Na tak przygotowane podłoże zalecamy przyklejenie płyty poliestrowej o grubości 4 mm **Uzin Multimol Top 4**. Należy przyklejać klejem 2K PU (**Uzin MK 90**). Płytę poliestrową po ułożeniu należy docisnąć. Płytę można docinać używając noża trapezowego. Można układać parkiet, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej."
 
@@ -932,7 +933,7 @@ def _kosztorys_line_v1(m):
     cost = kg * price
     real_p = kg / pkg_size if pkg_size else kg
     real_str = str(int(real_p)) if real_p == int(real_p) else f"{real_p:.1f}".replace('.', ',')
-    return f"- {m['name']}: {kg} {unit}({real_str} opak.{pkg_size}{unit}) x {price:.2f} PLN = **{cost:.2f} PLN**", cost
+    return f"- {m['name']}: {kg} {unit} ({real_str} opak. po {pkg_size} {unit}) x {price:.2f} PLN = **{cost:.2f} PLN**", cost
 
 def _kosztorys_line_v2(m):
     unit = m.get('unit', 'kg')
@@ -940,7 +941,7 @@ def _kosztorys_line_v2(m):
     bought = m['bought_qty']
     cost = bought * price
     combo = m.get('combo', f"{bought} {unit}")
-    return f"- {m['name']}: {bought} {unit}({combo}) x {price:.2f} PLN = **{cost:.2f} PLN**", cost
+    return f"- {m['name']}: {bought} {unit} ({combo}) x {price:.2f} PLN = **{cost:.2f} PLN**", cost
 
 def render_potrzebne_materialy(dane, rep):
     if not dane.get('area_m2'): return
@@ -989,7 +990,7 @@ def render_calosc_rp(dane, rep):
         has_already_primed = any(p in key for p in ['PU 280', 'PU 235', 'PS 275'] for key in dane.get('written_texts', set()))
         if not has_already_primed:
             write_and_track(dane, rep, 'PU 280 (RP)')
-        write_and_track(dane, rep, 'RP 104', custom_kg=math.ceil(area / 0.6) if area > 0 else 0)
+        write_and_track(dane, rep, 'RP 104', custom_kg=area if area > 0 else 0)  # produkt liczony w m² (płyta 0,6 m²)
         write_and_track(dane, rep, 'PU 225')
         
         if is_rp_leveling:
@@ -998,7 +999,7 @@ def render_calosc_rp(dane, rep):
             flooring_type = dane.get('flooring_type')
             if flooring_type in ["pcv w rolce", "wykładzina dywanowa", "lvt cienkie"]:
                 self_lev_key = 'Z 675'
-            elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"]:
+            elif flooring_type == "deska lita":  # Z 625 – deska lita; Z 635 – lity parkiet, mozaika, deska warstwowa, laminat, LVT grube
                 self_lev_key = 'Z 625'
             else:
                 self_lev_key = 'Z 635'
@@ -1087,63 +1088,73 @@ def is_very_weak_mass_leveling_error(dane):
     is_mass = (dane.get('substrate') == "masa samorozlewna" or dane.get('already_levelled') == "TAK")
     return is_mass and dane.get('strength_val') == 1 and dane.get('needs_levelling') == "TAK"
 
+# --- WILGOĆ POD MASĄ (podłoże już wyrównane / masa samorozlewna jako podłoże) ---
+UNDER_MASS_OPTIONS = [
+    "Usunięcie masy i doprowadzenie podłoża do normatywnej wilgotności",
+    "Odczekanie do wyschnięcia podłoża pod masą",
+]
+
+def under_mass_error_lines(substrate, action):
+    """Treść kardynalnego błędu, gdy podłoże POD masą jest zbyt wilgotne."""
+    if substrate == "płyta fundamentowa":
+        return ["Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci płyty fundamentowej pod masą. Konieczność odczekania do wyschnięcia płyty pod masą do normatywnego poziomu wilgoci."]
+    if action == UNDER_MASS_OPTIONS[1]:
+        return ["Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci podłoża pod masą. Konieczność odczekania do wyschnięcia podłoża pod masą do normatywnego poziomu wilgoci."]
+    lines = ["Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci pod masą, konieczność usunięcia masy i doprowadzenia do normatywnego poziomu wilgoci."]
+    if substrate != "jastrych anhydrytowy":
+        lines.append("Bądź, jeśli to możliwe, po usunięciu masy, wykonanie bariery przeciwwilgociowej.")
+    return lines
+
+def render_under_mass_ui(substrate, active_id):
+    """Komunikat w formularzu, gdy podłoże pod masą jest zbyt wilgotne (dla płyty – bez wyboru)."""
+    if substrate != "płyta fundamentowa":
+        action = st.radio("Postępowanie z wilgocią pod masą:", UNDER_MASS_OPTIONS, index=0, horizontal=True, key=f"under_mass_action_{active_id}")
+    else:
+        action = None
+    st.error("⚠️ **Kardynalny błąd technologiczny:** " + " ".join(under_mass_error_lines(substrate, action)))
+
+def _is_wet_value(val):
+    if isinstance(val, str):
+        return "ponadnormatywnie" in val or "mokra" in val or "mokry" in val
+    if isinstance(val, (int, float)):
+        return val > 2.0
+    return False
+
+def is_under_mass_wet(dane):
+    """Podłoże pod masą zbyt wilgotne: CM powyżej normy albo (płyta fundamentowa) negatywne badanie KRL."""
+    if dane.get('substrate') == "masa samorozlewna":
+        return dane.get('podklad_moisture') == "mokry"
+    jastrych_moisture = dane.get('jastrych_moisture')
+    limit = dane.get('limit', 1.8)
+    wet = (jastrych_moisture is not None and jastrych_moisture > limit)
+    if dane.get('substrate') == "płyta fundamentowa" and dane.get('emissions_test') == "negatywny":
+        wet = True
+    return wet
+
 def is_cardinal_moisture_error(dane):
     is_self_leveling = (dane.get('substrate') == "masa samorozlewna" or dane.get('already_levelled') == "TAK")
     moisture = dane.get('moisture')
     if not moisture:
         return False
-        
-    def is_wet(val):
-        if isinstance(val, str):
-            return "ponadnormatywnie" in val or "mokra" in val or "mokry" in val
-        if isinstance(val, (int, float)):
-            return val > 2.0
-        return False
-
-    if dane.get('already_levelled') == "TAK":
-        mass_wet = is_wet(moisture)
-        jastrych_moisture = dane.get('jastrych_moisture')
-        limit = dane.get('limit', 1.8)
-        jastrych_wet = (jastrych_moisture is not None and jastrych_moisture > limit)
-        return mass_wet or jastrych_wet
-    if dane.get('substrate') == "masa samorozlewna":
-        mass_wet = is_wet(moisture)
-        podklad_wet = (dane.get('podklad_moisture') == "mokry")
-        return mass_wet or podklad_wet
-    return is_self_leveling and is_wet(moisture)
+    if dane.get('already_levelled') == "TAK" or dane.get('substrate') == "masa samorozlewna":
+        return _is_wet_value(moisture) or is_under_mass_wet(dane)
+    return is_self_leveling and _is_wet_value(moisture)
 
 def render_moisture_error(dane, rep, tytul):
     rep.markdown(f"#### **II. Zalecenia techniczne ({tytul})**")
-    is_self_lev = (dane.get('substrate') == "masa samorozlewna")
-    is_al_levelled = (dane.get('already_levelled') == "TAK")
-    
-    def is_wet(val):
-        if isinstance(val, str):
-            return "ponadnormatywnie" in val or "mokra" in val or "mokry" in val
-        if isinstance(val, (int, float)):
-            return val > 2.0
-        return False
-        
-    mass_wet = is_wet(dane.get('moisture'))
-    
-    if is_self_lev:
-        podklad_wet = (dane.get('podklad_moisture') == "mokry")
-        is_dry_podklad_wet_mass = (mass_wet and not podklad_wet)
-    elif is_al_levelled:
-        jastrych_moisture = dane.get('jastrych_moisture')
-        limit = dane.get('limit', 1.8)
-        jastrych_wet = (jastrych_moisture is not None and jastrych_moisture > limit)
-        is_dry_podklad_wet_mass = (mass_wet and not jastrych_wet)
+    mass_wet = _is_wet_value(dane.get('moisture'))
+    if (dane.get('substrate') == "masa samorozlewna" or dane.get('already_levelled') == "TAK"):
+        is_dry_podklad_wet_mass = (mass_wet and not is_under_mass_wet(dane))
     else:
         is_dry_podklad_wet_mass = False
-        
+
     if is_dry_podklad_wet_mass:
         rep.write("⚠️ **Błąd technologiczny: Brak możliwości montażu okładziny**")
         rep.write("* Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci w masie. Konieczność doprowadzenia do normatywnego poziomu wilgoci.")
     else:
         rep.write("⚠️ **Kardynalny błąd technologiczny: Brak możliwości montażu okładziny**")
-        rep.write("* Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci pod masą, konieczność usunięcia masy i doprowadzenia do normatywnego poziomu wilgoci.")
-        rep.write("* Bądź, jeśli to możliwe, po usunięciu masy, wykonanie bariery przeciwwilgociowej.")
+        for line in under_mass_error_lines(dane.get('substrate'), dane.get('under_mass_action')):
+            rep.write(f"* {line}")
 
 # --- PODŁOŻE NIESTABILNE (DEMONTAŻ / SKUCIE CAŁOŚCI) – ZAKOŃCZENIE SCENARIUSZA ---
 DEMOLITION_STOP_MESSAGES = {
@@ -1287,6 +1298,10 @@ def render_szpachlowanie_po_gruntowaniu(dane, rep):
             write_and_track(dane, rep, 'Z 645', custom_kg=kg_z645)
             if _add_sand:
                 write_and_track(dane, rep, 'Piasek kwarcowy', custom_kg=kg_z645)
+            # Plastyfikator wymieniony w zaleceniach musi trafić też do kosztorysu
+            elif dane.get('holes_use_plasticizer') == "TAK" and dane.get('firma') != "Uzin":
+                _ratio = 8.0 if dane.get('firma') == "Mapei" else 7.0
+                write_and_track(dane, rep, 'D 3060', custom_kg=kg_z645 / 25.0 * _ratio)
                 
     if dane.get('local_leveling') == "TAK" and dane.get('local_leveling_kg'):
         details = dane.get('local_leveling_details', '')
@@ -1325,7 +1340,7 @@ def render_wspolne_zalecenia_podloze(dane, rep):
     is_dry_stabilize = (dane.get('substrate') == "suchy jastrych (knauf, fermacell itp.)" and dane.get('stabilize_elements') == "TAK")
 
     rep.write("**a) przygotowanie podłoża:**")
-    if dane.get('substrate') == "płyta fundamentowa" and dane.get('emissions_test') in ["negatywny", "nie badano"]:
+    if dane.get('substrate') == "płyta fundamentowa" and dane.get('emissions_test') == "nie badano":
         rep.write("* Doprowadzenie do normatywnego poziomu wilgoci (badane metodą KRL).")
     elif dane.get('already_levelled') == "TAK" and dane.get('moisture') == "ponadnormatywnie wilgotne":
         rep.write("* Doprowadzenie do normatywnego poziomu wilgoci w masie poprzez zapewnienie odpowiednich warunków do schnięcia.")
@@ -1381,10 +1396,11 @@ def render_wspolne_zalecenia_podloze(dane, rep):
         else:
             rep.write(f"* **Konieczność przeprowadzenia pełnego procesu wygrzewania podłoża** zgodnie z protokołem.")
     elif dane['is_moisture_neg']:
-        if dane.get('heating_exists') == "TAK":
-            rep.write(f"* Zalecamy doprowadzenie do normatywnego poziomu wilgoci **{dane['norm_val_bracket']}** poprzez przeprowadzenie procesu wygrzewania!")
-        elif dane['decision_after_cure'] == "Wykonanie bariery przeciwwilgociowej":
+        if dane['decision_after_cure'] == "Wykonanie bariery przeciwwilgociowej":
+            # Decyzja o barierze (także przy wygrzanym ogrzewaniu) – bez dodatkowego zalecenia wygrzewania
             rep.write("* Zalecamy wykonanie **bariery przeciwwilgociowej**.")
+        elif dane.get('heating_exists') == "TAK":
+            rep.write(f"* Zalecamy doprowadzenie do normatywnego poziomu wilgoci **{dane['norm_val_bracket']}** poprzez przeprowadzenie procesu wygrzewania!")
         elif dane['decision_after_cure'] == "osuszanie przed barierą":
             rep.write(f"* Zalecamy doprowadzenie poziomu wilgoci do max. **{dane.get('barrier_max', '2.8')}%** poprzez dalsze osuszanie, a następnie wykonanie bariery przeciwwilgociowej.")
         else:
@@ -1427,7 +1443,7 @@ def render_wspolne_zalecenia_podloze(dane, rep):
         rep.write("**B2. Zastosowanie gruntówki poliuretanowej pod klejenie okładziny:**")
         if dane.get('whole_rp') == "TAK" or (flooring_type == "deska lita" and dane.get('substrate') == "suchy jastrych (knauf, fermacell itp.)"):
             write_and_track(dane, rep, 'PU 280 (RP)')
-            write_and_track(dane, rep, 'RP 104', custom_kg=math.ceil(area / 0.6) if area > 0 else 0)
+            write_and_track(dane, rep, 'RP 104', custom_kg=area if area > 0 else 0)  # produkt liczony w m² (płyta 0,6 m²)
             write_and_track(dane, rep, 'PU 225')
         elif whole_fleece == "TAK":
             write_and_track(dane, rep, 'PU 280 (1W)')
@@ -1436,7 +1452,7 @@ def render_wspolne_zalecenia_podloze(dane, rep):
             rep.write("*(Uwaga: Ze względu na technologię montażu z użyciem maty flizelinowej, należy osobno uwzględnić zużycie kleju poliuretanowego pod matę oraz osobno kleju do przyklejenia okładziny).*")
         else:
             write_and_track(dane, rep, 'PU 280 (1W)')
-    if dane.get('substrate') == "płyta fundamentowa" and dane.get('emissions_test') in ["negatywny", "nie badano"]:
+    if dane.get('substrate') == "płyta fundamentowa" and dane.get('emissions_test') == "nie badano":
         rep.write("Po doprowadzeniu do normatywnego poziomu wilgoci (badane za pomocą metody KRL) zalecamy:")
     elif dane.get('already_levelled') == "TAK" and dane.get('moisture') == "ponadnormatywnie wilgotne":
         rep.write("Po doprowadzeniu do normatywnego poziomu wilgoci masy zalecamy:")
@@ -1524,6 +1540,10 @@ def render_wspolne_zalecenia_podloze(dane, rep):
             write_and_track(dane, rep, 'Z 645', custom_kg=kg_z645)
             if _add_sand:
                 write_and_track(dane, rep, 'Piasek kwarcowy', custom_kg=kg_z645)
+            # Plastyfikator wymieniony w zaleceniach musi trafić też do kosztorysu
+            elif dane.get('holes_use_plasticizer') == "TAK" and dane.get('firma') != "Uzin":
+                _ratio = 8.0 if dane.get('firma') == "Mapei" else 7.0
+                write_and_track(dane, rep, 'D 3060', custom_kg=kg_z645 / 25.0 * _ratio)
 
     if dane.get('local_leveling') == "TAK" and dane.get('local_leveling_kg') and not delay_patching:
         details = dane.get('local_leveling_details', '')
@@ -1580,7 +1600,7 @@ def render_wspolne_zalecenia_podloze(dane, rep):
         flooring_type = dane.get('flooring_type')
         if flooring_type in ["pcv w rolce", "wykładzina dywanowa", "lvt cienkie"]:
             self_lev_key = 'Z 675'
-        elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"]:
+        elif flooring_type == "deska lita":  # Z 625 – deska lita; Z 635 – lity parkiet, mozaika, deska warstwowa, laminat, LVT grube
             self_lev_key = 'Z 625'
         else:
             self_lev_key = 'Z 635'
@@ -1631,7 +1651,7 @@ def render_wspolne_zalecenia_podloze(dane, rep):
         elif dane['bruzdowane_wybor'] == "płyta poliestrowa":
             area = dane.get('area_m2') or 0
             write_and_track(dane, rep, 'PU 280 (RP)')
-            write_and_track(dane, rep, 'Płyta poliestrowa', custom_kg=math.ceil(area / 0.6) if area > 0 else 0)
+            write_and_track(dane, rep, 'Płyta poliestrowa', custom_kg=area if area > 0 else 0)  # produkt liczony w m² (płyta 0,6 m²)
             write_and_track(dane, rep, 'PU 225')
 
 def render_strefy_mokre_po_gruntowce(dane, rep):
@@ -1676,15 +1696,18 @@ def render_wspolna_chemia(dane, rep):
         if dane['strength_val'] == 1 and dane['substrate'] not in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"]:
             write_and_track(dane, rep, 'PS 275')
             render_szpachlowanie_po_gruntowaniu(dane, rep)
-        if dane['substrate'] == "płyta fundamentowa":
-            write_and_track(dane, rep, 'PU 280 (Bariera Płyta)')
-        elif dane['substrate'] == "jastrych cementowy" and dane['needs_levelling'] == "TAK" and dane.get('firma') == "Wakol" and dane.get('strength_val', 3) >= 3:
+        if dane['substrate'] == "płyta fundamentowa" and not dane.get('is_moisture_neg'):
+            # Sucha płyta fundamentowa – bariera zawsze, z uwagi na funkcję i grubość płyty
+            if dane['strength_val'] <= 2:
+                rep.write("* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy wykonanie **bariery przeciwwilgociowej**.")
+                write_and_track(dane, rep, 'PU 235 (Bariera)')
+            else:
+                write_and_track(dane, rep, 'PU 280 (Bariera Płyta)')
+        elif dane['substrate'] in ["jastrych cementowy", "płyta fundamentowa"] and dane['needs_levelling'] == "TAK" and dane.get('firma') == "Wakol" and dane.get('strength_val', 3) >= 3:
             write_and_track(dane, rep, 'D 3080')
         elif dane['strength_val'] <= 2:
-            if dane.get('firma') == "Wakol":
-                write_and_track(dane, rep, 'PU 280 (Bariera)')
-            else:
-                write_and_track(dane, rep, 'PU 235 (Bariera)')
+            # Słabe podłoże (wytrzymałość 2): bariera PU 235; od wytrzymałości 3: PU 280
+            write_and_track(dane, rep, 'PU 235 (Bariera)')
         else:
             write_and_track(dane, rep, 'PU 280 (Bariera)')
     elif not dane['decision_after_cure'] or "Wykonanie" not in str(dane['decision_after_cure']):
@@ -1751,15 +1774,21 @@ def render_chemia_deska_warstwowa(dane, rep):
         return False
 
     if dane['decision_after_cure'] in ["Wykonanie bariery przeciwwilgociowej", "osuszanie przed barierą"]:
-        if dane['substrate'] == "płyta fundamentowa":
-            write_and_track(dane, rep, 'PU 280 (Bariera Płyta)')
-        elif dane['substrate'] == "jastrych cementowy" and dane['needs_levelling'] == "TAK" and dane.get('firma') == "Wakol" and dane.get('strength_val', 3) >= 3:
+        if dane['strength_val'] == 1 and dane['substrate'] not in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"]:
+            write_and_track(dane, rep, 'PS 275')
+            render_szpachlowanie_po_gruntowaniu(dane, rep)
+        if dane['substrate'] == "płyta fundamentowa" and not dane.get('is_moisture_neg'):
+            # Sucha płyta fundamentowa – bariera zawsze, z uwagi na funkcję i grubość płyty
+            if dane['strength_val'] <= 2:
+                rep.write("* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy wykonanie **bariery przeciwwilgociowej**.")
+                write_and_track(dane, rep, 'PU 235 (Bariera)')
+            else:
+                write_and_track(dane, rep, 'PU 280 (Bariera Płyta)')
+        elif dane['substrate'] in ["jastrych cementowy", "płyta fundamentowa"] and dane['needs_levelling'] == "TAK" and dane.get('firma') == "Wakol" and dane.get('strength_val', 3) >= 3:
             write_and_track(dane, rep, 'D 3080')
         elif dane['strength_val'] <= 2:
-            if dane.get('firma') == "Wakol":
-                write_and_track(dane, rep, 'PU 280 (Bariera)')
-            else:
-                write_and_track(dane, rep, 'PU 235 (Bariera)')
+            # Słabe podłoże (wytrzymałość 2): bariera PU 235; od wytrzymałości 3: PU 280
+            write_and_track(dane, rep, 'PU 235 (Bariera)')
         else:
             write_and_track(dane, rep, 'PU 280 (Bariera)')
     elif not dane['decision_after_cure'] or "Wykonanie" not in str(dane['decision_after_cure']) and "barierą" not in str(dane['decision_after_cure']):
@@ -1821,7 +1850,7 @@ def render_chemia_deska_lita(dane, rep):
     if dane['substrate'] == "suchy jastrych (knauf, fermacell itp.)" and dane.get('needs_levelling') != "TAK":
         area = dane.get('area_m2') or 0
         write_and_track(dane, rep, 'PU 280 (RP)')
-        write_and_track(dane, rep, 'RP 104', custom_kg=math.ceil(area / 0.6) if area > 0 else 0)
+        write_and_track(dane, rep, 'RP 104', custom_kg=area if area > 0 else 0)  # produkt liczony w m² (płyta 0,6 m²)
         write_and_track(dane, rep, 'PU 225')
         return False
 
@@ -1840,15 +1869,18 @@ def render_chemia_deska_lita(dane, rep):
         if dane['strength_val'] == 1 and dane['substrate'] not in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"]:
             write_and_track(dane, rep, 'PS 275')
             render_szpachlowanie_po_gruntowaniu(dane, rep)
-        if dane['substrate'] == "płyta fundamentowa":
-            write_and_track(dane, rep, 'PU 280 (Bariera Płyta)')
-        elif dane['substrate'] == "jastrych cementowy" and dane['needs_levelling'] == "TAK" and dane.get('firma') == "Wakol" and dane.get('strength_val', 3) >= 3:
+        if dane['substrate'] == "płyta fundamentowa" and not dane.get('is_moisture_neg'):
+            # Sucha płyta fundamentowa – bariera zawsze, z uwagi na funkcję i grubość płyty
+            if dane['strength_val'] <= 2:
+                rep.write("* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy wykonanie **bariery przeciwwilgociowej**.")
+                write_and_track(dane, rep, 'PU 235 (Bariera)')
+            else:
+                write_and_track(dane, rep, 'PU 280 (Bariera Płyta)')
+        elif dane['substrate'] in ["jastrych cementowy", "płyta fundamentowa"] and dane['needs_levelling'] == "TAK" and dane.get('firma') == "Wakol" and dane.get('strength_val', 3) >= 3:
             write_and_track(dane, rep, 'D 3080')
         elif dane['strength_val'] <= 2:
-            if dane.get('firma') == "Wakol":
-                write_and_track(dane, rep, 'PU 280 (Bariera)')
-            else:
-                write_and_track(dane, rep, 'PU 235 (Bariera)')
+            # Słabe podłoże (wytrzymałość 2): bariera PU 235; od wytrzymałości 3: PU 280
+            write_and_track(dane, rep, 'PU 235 (Bariera)')
         else:
             write_and_track(dane, rep, 'PU 280 (Bariera)')
     elif not dane['decision_after_cure'] or "Wykonanie" not in str(dane['decision_after_cure']) and "barierą" not in str(dane['decision_after_cure']):
@@ -1895,7 +1927,7 @@ def render_chemia_deska_lita(dane, rep):
 
 # --- SEKCJA: DESKA WARSTWOWA ---
 def generate_report_deska_warstwowa(dane, rep):
-    if dane.get('substrate') == "suchy jastrych (knauf, fermacell itp.)" and dane.get('flooring_type') == "lity parkiet":
+    if dane.get('substrate') == "suchy jastrych (knauf, fermacell itp.)" and dane.get('flooring_type') == "lity parkiet" and dane.get('needs_levelling') != "TAK":  # przy wylaniu masy (z siatką) RP/flizelina niepotrzebne
         if dane.get('parkiet_pattern') == "na dziko (okrętowy / dziki)":
             dane['whole_rp'] = "TAK"
             dane['whole_fleece'] = "NIE"
@@ -1995,7 +2027,7 @@ def generate_report_deska_warstwowa(dane, rep):
     _uzin = dane.get('firma') == "Uzin"
     _is_laminated = dane['flooring_type'] == "podłoga laminowana"
 
-    has_decoupling = (dane.get('whole_fleece') == "TAK" or dane.get('local_fleece') == "TAK" or (dane.get('whole_rp') == "TAK" and dane.get('needs_levelling') == "NIE") or dane.get('cork_rubber_mat') == "TAK")
+    has_decoupling = (dane.get('whole_fleece') == "TAK" or (dane.get('whole_rp') == "TAK" and dane.get('needs_levelling') == "NIE") or dane.get('cork_rubber_mat') == "TAK")
 
     render_calosc_rp(dane, rep)
     render_calosc_flizelina(dane, rep)
@@ -2006,7 +2038,7 @@ def generate_report_deska_warstwowa(dane, rep):
     if has_decoupling:
         rep.write(f"Z uwagi na montaż na macie flizelinowej, płycie RP lub gumokorku, klejenie okładziny należy przeprowadzić przy użyciu dwuskładnikowego kleju poliuretanowego **{PRODUCTS['PU 225']['name']}** (szpachla B11, zużycie: 1250 g/m²).")
         write_and_track(dane, rep, 'PU 225')
-    elif _is_laminated:
+    elif _is_laminated and dane.get('klej_typ') != "bezprzesuwny":  # laminat: elastyczny = MS 230 (B11); bezprzesuwny = PU 225 (niżej)
         rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju do parkietu **{PRODUCTS['MS 230 (B11 cement)']['name']}** (szpachla B11, zużycie: 1150 g/m²).")
         write_and_track(dane, rep, 'MS 230 (B11 cement)')
     elif dane['substrate'] == "strefy mokre":
@@ -2125,7 +2157,6 @@ def generate_report_deska_lita(dane, rep):
     rep.write("**c) klejenie okładziny:**")
     has_uncoupling_mat = (
         dane.get('whole_fleece') == "TAK" or 
-        dane.get('local_fleece') == "TAK" or 
         (dane.get('whole_rp') == "TAK" and dane.get('needs_levelling') == "NIE") or 
         dane.get('cork_rubber_mat') == "TAK"
     )
@@ -2153,9 +2184,6 @@ def generate_report_deska_lita(dane, rep):
         write_and_track(dane, rep, 'MS 260')
     elif dane['strength_val'] in [1, 2]:
         rep.write(f"Z uwagi na niską wytrzymałość podłoża (po jego wzmocnieniu), klejenie okładziny należy przeprowadzić przy użyciu kleju polimerowego twardo-elastycznego **{PRODUCTS['MS 260']['name']}** (szpachla B13, zużycie: 1350 g/m²). Użycie kleju poliuretanowego (PU 225) jest tu niedozwolone.")
-        write_and_track(dane, rep, 'MS 260')
-    elif dane['strength_val'] == 3 and dane.get('heating_exists') == "TAK":
-        rep.write(f"Z uwagi na ogrzewanie podłogowe oraz umiarkowanie słabą wytrzymałość podłoża, klejenie okładziny należy przeprowadzić przy użyciu kleju polimerowego twardo-elastycznego **{PRODUCTS['MS 260']['name']}** (szpachla B13, zużycie: 1350 g/m²). Użycie kleju poliuretanowego (PU 225) jest dopuszczalne dopiero od podłoża umiarkowanie mocnego.")
         write_and_track(dane, rep, 'MS 260')
     elif dane.get('klej_typ') == "bezprzesuwny":
         rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['PU 225']['name']}** (szpachla B11, zużycie: 1250 g/m²).")
@@ -2300,15 +2328,18 @@ def render_chemia_lvt_grube(dane, rep):
         if dane['strength_val'] == 1 and dane['substrate'] not in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"]:
             write_and_track(dane, rep, 'PS 275')
             render_szpachlowanie_po_gruntowaniu(dane, rep)
-        if dane['substrate'] == "płyta fundamentowa":
-            write_and_track(dane, rep, 'PU 280 (Bariera Płyta)')
-        elif dane['substrate'] == "jastrych cementowy" and dane['needs_levelling'] == "TAK" and dane.get('firma') == "Wakol" and dane.get('strength_val', 3) >= 3:
+        if dane['substrate'] == "płyta fundamentowa" and not dane.get('is_moisture_neg'):
+            # Sucha płyta fundamentowa – bariera zawsze, z uwagi na funkcję i grubość płyty
+            if dane['strength_val'] <= 2:
+                rep.write("* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy wykonanie **bariery przeciwwilgociowej**.")
+                write_and_track(dane, rep, 'PU 235 (Bariera)')
+            else:
+                write_and_track(dane, rep, 'PU 280 (Bariera Płyta)')
+        elif dane['substrate'] in ["jastrych cementowy", "płyta fundamentowa"] and dane['needs_levelling'] == "TAK" and dane.get('firma') == "Wakol" and dane.get('strength_val', 3) >= 3:
             write_and_track(dane, rep, 'D 3080')
         elif dane['strength_val'] <= 2:
-            if dane.get('firma') == "Wakol":
-                write_and_track(dane, rep, 'PU 280 (Bariera)')
-            else:
-                write_and_track(dane, rep, 'PU 235 (Bariera)')
+            # Słabe podłoże (wytrzymałość 2): bariera PU 235; od wytrzymałości 3: PU 280
+            write_and_track(dane, rep, 'PU 235 (Bariera)')
         else:
             write_and_track(dane, rep, 'PU 280 (Bariera)')
     elif not dane['decision_after_cure'] or ("Wykonanie" not in str(dane['decision_after_cure']) and "barierą" not in str(dane['decision_after_cure'])):
@@ -2352,6 +2383,10 @@ def render_chemia_lvt_grube(dane, rep):
             elif dane['strength_val'] in [1, 2]:
                 if dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['strength_val'] == 1:
                     write_and_track(dane, rep, 'PU 235 (1W)')
+                elif dane['strength_val'] == 1:
+                    # Bardzo słabe podłoże – zawsze PS 275 (jak przy okładzinach drewnianych)
+                    write_and_track(dane, rep, 'PS 275')
+                    render_szpachlowanie_po_gruntowaniu(dane, rep)
                 else:
                     write_and_track(dane, rep, 'PU 280 (1W)')
     return used_d3004
@@ -2423,9 +2458,9 @@ def generate_report_lvt_grube(dane, rep):
                 write_and_track(dane, rep, 'Z 645 (bruzdowane)', custom_kg=kg_z645_mesh)
                 if dane.get('firma') != "Uzin":
                     write_and_track(dane, rep, 'D 3060', custom_kg=(kg_z645_mesh / 25.0) * ratio)
-        write_and_track(dane, rep, 'Z 675')
+        write_and_track(dane, rep, 'Z 635')  # LVT grube: masa Z 635
 
-    has_decoupling = (dane.get('whole_fleece') == "TAK" or dane.get('local_fleece') == "TAK" or (dane.get('whole_rp') == "TAK" and dane.get('needs_levelling') == "NIE") or dane.get('cork_rubber_mat') == "TAK")
+    has_decoupling = (dane.get('whole_fleece') == "TAK" or (dane.get('whole_rp') == "TAK" and dane.get('needs_levelling') == "NIE") or dane.get('cork_rubber_mat') == "TAK")
     bottom_type = dane.get('lvt_bottom_type', '')
 
     rep.write("**c) klejenie okładziny:**")
@@ -2444,7 +2479,7 @@ def generate_report_lvt_grube(dane, rep):
         rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju polimerowego twardo-elastycznego **{PRODUCTS['MS 260']['name']}** (szpachla B13, zużycie: 1350 g/m²).")
         write_and_track(dane, rep, 'MS 260')
     elif dane['needs_levelling'] == "TAK" or dane['substrate'] == "masa samorozlewna":
-        rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['MS 230']['name']}** (szpachla B5, zużycie: 900 g/m²).")
+        rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['MS 230']['name']}** (szpachla B3, zużycie: 900 g/m²).")
         write_and_track(dane, rep, 'MS 230 (B5 masa)')
     elif dane['substrate'] == "jastrych cementowy":
         rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['MS 230']['name']}** (szpachla B11, zużycie: 1150 g/m²).")
@@ -2487,7 +2522,7 @@ def generate_report_pcv_w_rolce(dane, rep):
         render_wspolne_dane_optyczne(dane, rep)
         render_moisture_error(dane, rep, "PCV w rolce")
         return
-    if dane['needs_levelling'] == "NIE" and dane['already_levelled'] == "NIE" and dane.get('szpachlowanie_laczen') != "TAK" and dane['substrate'] not in ["suchy jastrych (knauf, fermacell itp.)", "masa samorozlewna"]:
+    if not dane.get('forced_by_heating') and dane['needs_levelling'] == "NIE" and dane['already_levelled'] == "NIE" and dane.get('szpachlowanie_laczen') != "TAK" and dane['substrate'] not in ["suchy jastrych (knauf, fermacell itp.)", "masa samorozlewna"]:
         rep.error("BŁĄD: Pod okładzinę PCV w rolce wymagane jest wyrównanie podłoża. Proszę uzupełnić Punkt 4/4a wywiadu technicznego (zaznaczyć wylanie masy lub wcześniejsze wyrównanie).")
         return
         
@@ -2595,7 +2630,7 @@ def generate_report_wykladzina_dywanowa(dane, rep):
         render_wspolne_dane_optyczne(dane, rep)
         render_moisture_error(dane, rep, "Wykładzina dywanowa")
         return
-    if dane['needs_levelling'] == "NIE" and dane['already_levelled'] == "NIE" and dane.get('szpachlowanie_laczen') != "TAK" and dane['substrate'] not in ["suchy jastrych (knauf, fermacell itp.)", "masa samorozlewna"]:
+    if not dane.get('forced_by_heating') and dane['needs_levelling'] == "NIE" and dane['already_levelled'] == "NIE" and dane.get('szpachlowanie_laczen') != "TAK" and dane['substrate'] not in ["suchy jastrych (knauf, fermacell itp.)", "masa samorozlewna"]:
         rep.error("BŁĄD: Pod wykładzinę dywanową wymagane jest wyrównanie podłoża. Proszę uzupełnić Punkt 4/4a wywiadu technicznego (zaznaczyć wylanie masy lub wcześniejsze wyrównanie).")
         return
         
@@ -3181,69 +3216,50 @@ def render_wersja_pro(nazwa_klienta, miejscowosc, adres, autor, data_badania):
     if "pro_products_count" not in st.session_state:
         st.session_state.pro_products_count = 1
 
-    product_keys = ["BRAK"] + list(PRODUCTS.keys())
+    # Lista produktów: pokazujemy nazwy handlowe, bez technicznych duplikatów (np. 3× MS 230, 2× bariera PU 280)
+    product_keys = ["BRAK"]
+    _seen_names = set()
+    for _k, _v in PRODUCTS.items():
+        if _v['name'] not in _seen_names:
+            _seen_names.add(_v['name'])
+            product_keys.append(_k)
+    _pro_name = lambda k: "— brak —" if k == "BRAK" else PRODUCTS[k]['name']
     pro_selected_products = []
 
     for i in range(st.session_state.pro_products_count):
         st.markdown(f"**Produkt nr {i+1}**")
         col1, col2, col3 = st.columns([2, 1, 1])
         with col1:
-            prod_key = st.selectbox(f"Wybierz produkt {i+1}", product_keys, key=f"pro_prod_{i}")
-
-        pro_label = "kg"
-        if prod_key != "BRAK":
-            if "AR 150" in prod_key or "EM 140" in prod_key or "TS 102" in prod_key:
-                pro_label = "m²"
-            elif "Płyta poliestrowa" in prod_key or "RP 104" in prod_key:
-                pro_label = "szt"
-
+            prod_key = st.selectbox(f"Wybierz produkt {i+1}", product_keys, format_func=_pro_name, key=f"pro_prod_{i}")
         if prod_key == "BRAK":
-            with col2:
-                st.number_input("Zużycie", value=0.0, disabled=True, key=f"pro_usage_g_{i}")
-            with col3:
-                st.number_input("Łączna ilość [kg]", value=0.0, disabled=True, key=f"pro_total_{i}")
-        else:
-            prod = PRODUCTS[prod_key]
-            if pro_label == "kg":
+            continue
+
+        prod = PRODUCTS[prod_key]
+        area_factor = pro_area if pro_area is not None else 0.0
+        unit = prod.get('unit', 'kg')
+        with col2:
+            if 'usage_per_mm' in prod:
+                # Masy samorozlewne: zużycie liczone od grubości warstwy
+                thick = st.number_input("Grubość warstwy (mm)", min_value=0.0, value=5.0, step=1.0, key=f"pro_thick_{i}")
+                total_qty = area_factor * thick * prod['usage_per_mm']
+            elif unit == "kpl.":
+                total_qty = st.number_input("Ilość (kpl.)", min_value=0.0, value=1.0, step=1.0, key=f"pro_qty_{i}")
+            elif unit == "kg":
                 default_usage_g = prod.get('usage', 0.0)
                 if default_usage_g < 10.0:
                     default_usage_g = default_usage_g * 1000.0
-                
-                with col2:
-                    usage_input = st.number_input(
-                        "Zużycie (g/m²)", 
-                        min_value=0.0, 
-                        value=float(default_usage_g), 
-                        step=10.0, 
-                        key=f"pro_usage_g_{i}"
-                    )
-                
-                area_factor = pro_area if pro_area is not None else 0.0
+                usage_input = st.number_input("Zużycie (g/m²)", min_value=0.0, value=float(default_usage_g), step=10.0, key=f"pro_usage_g_{i}")
                 total_qty = (area_factor * usage_input) / 1000.0
             else:
-                with col2:
-                    usage_input = st.number_input(
-                        f"Zużycie ({pro_label}/m²)", 
-                        min_value=0.0, 
-                        value=1.0, 
-                        step=0.1, 
-                        key=f"pro_usage_other_{i}"
-                    )
-                
-                area_factor = pro_area if pro_area is not None else 0.0
+                # Produkty liczone w m² (siatka, maty, płyty RP / poliestrowe)
+                usage_input = st.number_input(f"Zużycie ({unit}/m²)", min_value=0.0, value=1.0, step=0.1, key=f"pro_usage_other_{i}")
                 total_qty = area_factor * usage_input
+        with col3:
+            # Zwykły tekst zamiast zablokowanego pola – pole z kluczem nie odświeżało się i pokazywało 0
+            st.markdown(f"Łączna ilość<br>**{total_qty:.2f} {unit}**", unsafe_allow_html=True)
 
-            with col3:
-                st.number_input(
-                    f"Łączna ilość [{pro_label}]", 
-                    value=float(total_qty), 
-                    disabled=True, 
-                    format="%.2f", 
-                    key=f"pro_total_{i}"
-                )
-            
-            pro_selected_products.append({"key": prod_key, "usage": total_qty})
-            
+        pro_selected_products.append({"key": prod_key, "usage": total_qty})
+
     if st.button("➕ Dodaj kolejny produkt"):
         st.session_state.pro_products_count += 1
         st.rerun()
@@ -3301,6 +3317,23 @@ def render_wersja_pro(nazwa_klienta, miejscowosc, adres, autor, data_badania):
         rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, przestrzegając reguł rzemiosła i obowiązujących norm oraz instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**Pressomess, CM, Rysik, GAN Compact B.**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
         
         st.markdown(rep.get_markdown())
+
+        st.divider()
+        if EXPORTS_READY:
+            safe_adres = adres.replace(' ', '_').replace('/', '_').replace('.', '')
+            safe_miejscowosc = miejscowosc.replace(' ', '_').replace('/', '_').replace('.', '')
+            safe_klient = nazwa_klienta.replace(' ', '_').replace('/', '_')
+            base_filename = f"{safe_adres}_{safe_miejscowosc}_Protokol_PRO_Wakol_{safe_klient}_{data_badania.strftime('%d-%m-%Y')}"
+            col_d1, col_d2 = st.columns(2)
+            with col_d1:
+                docx_file = generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+                st.download_button(label="📄 Pobierz jako plik Word (.docx)", data=docx_file, file_name=f"{base_filename}.docx", mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True, key="pro_dl_docx")
+            with col_d2:
+                pdf_file = generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+                if pdf_file:
+                    st.download_button(label="📕 Pobierz jako plik PDF (.pdf)", data=pdf_file, file_name=f"{base_filename}.pdf", mime="application/pdf", use_container_width=True, key="pro_dl_pdf")
+        else:
+            st.error("⚠️ Brak bibliotek do generowania Word/PDF. Dodaj plik `requirements.txt` w swoim repozytorium na GitHubie z zawartością:\n```\npython-docx\nfpdf2\n```")
 
 
 def render_szybki_asystent(nazwa_klienta, miejscowosc, adres, autor, data_badania):
@@ -4489,7 +4522,7 @@ if __name__ == "__main__" and st.runtime.exists():
     lvt_bottom_type = None
     parkiet_pattern = None
     szpachlowanie_laczen = "NIE"
-    if flooring_type in ["deska warstwowa", "podłoga laminowana", "lity parkiet", "mozaika drewniana", "deska lita", "lvt grube z twardym rdzeniem"]:
+    if flooring_type in ["deska warstwowa", "podłoga laminowana", "lity parkiet", "mozaika drewniana", "deska lita"]:  # LVT grube – klej dobierany automatycznie
         default_klej_idx = 0 if flooring_type == "podłoga laminowana" else 1
         klej_typ = st.radio("Rodzaj kleju:", ["elastyczny", "bezprzesuwny"], index=default_klej_idx, horizontal=True, key="input_klej_typ")
         active_sub_idx = st.session_state.get("active_tab", 0)
@@ -4553,7 +4586,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 
         with col_add:
             if st.button("➕ Dodaj kolejny obszar", use_container_width=True):
-                new_id = len(st.session_state.substrates)
+                new_id = max(s["id"] for s in st.session_state.substrates) + 1  # unikalny także po usunięciu obszaru
                 prev_id = active_id
                 
                 # Mark current area as saved since we are adding a new one
@@ -4585,7 +4618,7 @@ if __name__ == "__main__" and st.runtime.exists():
                     "area_name": "",
                     "substrate_type": None
                 })
-                st.session_state.active_sub_idx = new_id
+                st.session_state.active_sub_idx = len(st.session_state.substrates) - 1  # pozycja nowego obszaru na liście (nie jego numer)
                 st.rerun()
                 
         with col_del:
@@ -4632,12 +4665,11 @@ if __name__ == "__main__" and st.runtime.exists():
                     source_val = val
                     target_val = st.session_state.get(target_key)
                     
+                    # Puste = naprawdę nieuzupełnione. Odpowiedź „NIE” albo wytrzymałość 3 to świadomy wybór – nie nadpisujemy jej danymi z innego obszaru.
                     is_target_empty = (
                         target_val is None or 
                         target_val == "" or 
-                        target_val == [] or 
-                        (base_key in ["input_heating_exists", "needs_lev_radio", "already_lev_radio", "holes_radio"] and target_val == "NIE") or
-                        (base_key == "strength_val_slider" and target_val == 3)
+                        target_val == []
                     )
                     
                     if target_id not in st.session_state.saved_areas or is_target_empty:
@@ -4697,7 +4729,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 ceramic_action = st.radio(
                     "Wybierz sposób postępowania:",
                     ["Konieczność skucia całości", "Skucie luźnych fragmentów i zaszpachlowanie ubytków"],
-                    key="ceramic_action"
+                    key=f"ceramic_action_{active_id}"
                 )
             demolition_kind = get_demolition_stop_kind(substrate, substrate_stable, ceramic_action)
             if demolition_kind:
@@ -4841,7 +4873,9 @@ if __name__ == "__main__" and st.runtime.exists():
                 em_lbl = "3a. Badanie emisyjności pod masą (Higrometr/KRL):"
                 if "em_test_val" in st.session_state.get("highlight_fields", set()):
                     em_lbl = f":red[{em_lbl}]"
-                emissions_test = st.radio(em_lbl, ["pozytywny", "negatywny", "nie badano"], index=None, horizontal=True, key="em_test_val")
+                emissions_test = st.radio(em_lbl, ["pozytywny", "negatywny", "nie badano"], index=None, horizontal=True, key=f"em_test_val_{active_id}")
+                if emissions_test == "nie badano":
+                    st.error("⚠️ **Badanie emisyjności metodą KRL jest dla płyty fundamentowej obowiązkowe** – bez niego nie można wygenerować protokołu.")
             else:
                 jastrych_lbl = "3. Poziom wilgoci jastrychu pod masą (CM %)"
                 if "jastrych_moisture_val" in st.session_state.get("highlight_fields", set()):
@@ -4861,6 +4895,8 @@ if __name__ == "__main__" and st.runtime.exists():
         if "emissions_test_val" in st.session_state.get("highlight_fields", set()):
             em_lbl = f":red[{em_lbl}]"
         emissions_test = st.radio(em_lbl, ["pozytywny", "negatywny", "nie badano"], index=None, horizontal=True, key=f"emissions_test_val_{active_id}")
+        if emissions_test == "nie badano":
+            st.error("⚠️ **Badanie emisyjności metodą KRL jest dla płyty fundamentowej obowiązkowe** – bez niego nie można wygenerować protokołu.")
     elif substrate == "masa samorozlewna":
         moisture_lbl = "3. Ocena wilgotności masy samorozlewnej:"
         if "masa_moisture_radio" in st.session_state.get("highlight_fields", set()):
@@ -4885,6 +4921,8 @@ if __name__ == "__main__" and st.runtime.exists():
         else:
             mass_wet = False
         jastrych_wet = (jastrych_moisture is not None and jastrych_moisture > limit)
+        if substrate == "płyta fundamentowa" and emissions_test == "negatywny":
+            jastrych_wet = True
         is_moisture_high = mass_wet or jastrych_wet
         if is_moisture_high:
             needs_drying_action = True
@@ -4892,7 +4930,7 @@ if __name__ == "__main__" and st.runtime.exists():
             if mass_wet and not jastrych_wet:
                 st.error("⚠️ **Błąd technologiczny:** Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci w masie. **Konieczność doprowadzenia do normatywnego poziomu wilgoci!**")
             else:
-                st.error("⚠️ **Kardynalny błąd technologiczny:** Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci pod masą. **Konieczność usunięcia masy i doprowadzenia do normatywnego poziomu wilgoci.**, bądź, jeśli to możliwe, po usunięciu masy, wykonanie bariery przeciwwilgociowej.")
+                render_under_mass_ui(substrate, active_id)
         else:
             needs_drying_action = False
             decision_after_cure = None
@@ -4904,6 +4942,8 @@ if __name__ == "__main__" and st.runtime.exists():
                 is_moisture_high = (moisture > limit)
         if substrate == "masa samorozlewna" and podklad_moisture == "mokry":
             is_moisture_high = True
+        if substrate == "płyta fundamentowa" and emissions_test == "negatywny":
+            is_moisture_high = True  # negatywny KRL = płyta mokra
 
         if is_moisture_high:
             needs_drying_action = True
@@ -4921,15 +4961,12 @@ if __name__ == "__main__" and st.runtime.exists():
                 decision_after_cure = opt_dry
                 st.warning("⚠️ **Brak możliwości wykonania bariery przeciwwilgociowej:** Ponieważ nie został przeprowadzony pełen proces wygrzewania jastrychu z ogrzewaniem podłogowym, przed montażem okładziny lub wykonaniem bariery konieczne jest przeprowadzenie procesu wygrzewania podłoża.")
             elif substrate == "płyta fundamentowa":
-                if emissions_test == "negatywny":
-                    st.warning("Wynik badania emisyjności jest negatywny. Konieczność dalszego osuszania przed wykonaniem bariery przeciwwilgociowej.")
-                    decision_after_cure = "osuszanie przed barierą"
-                    needs_drying_action = True
-                elif isinstance(moisture, (int, float)) and moisture > barrier_max:
-                    st.warning(f"Podłoże jest zbyt wilgotne. Konieczność doprowadzenia do poziomu wilgoci max. {barrier_max}% przed wykonaniem bariery przeciwwilgociowej.")
+                if isinstance(moisture, (int, float)) and moisture > barrier_max:
+                    st.warning(f"Płyta fundamentowa jest zbyt wilgotna na barierę. Konieczność doprowadzenia do poziomu wilgoci max. {barrier_max}%, a następnie wykonanie bariery przeciwwilgociowej.")
                     decision_after_cure = "osuszanie przed barierą"
                     needs_drying_action = True
                 else:
+                    st.info("ℹ️ Płyta fundamentowa jest zbyt wilgotna – zalecana bariera przeciwwilgociowa.")
                     decision_after_cure = "Wykonanie bariery przeciwwilgociowej"
                     needs_drying_action = False
             elif h_type == "bruzdowane":
@@ -4942,24 +4979,23 @@ if __name__ == "__main__" and st.runtime.exists():
                 if podklad_moisture == "suchy" and moisture == "mokra":
                     st.error("⚠️ **Błąd technologiczny:** Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci w masie. **Konieczność doprowadzenia do normatywnego poziomu wilgoci!**")
                 else:
-                    st.error("⚠️ **Kardynalny błąd technologiczny:** Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci pod masą. **Konieczność usunięcia masy i doprowadzenia do normatywnego poziomu wilgoci.**, bądź, jeśli to możliwe, po usunięciu masy, wykonanie bariery przeciwwilgociowej.")
+                    render_under_mass_ui(substrate, active_id)
                 decision_after_cure = opt_dry
             else:
                 if isinstance(moisture, (int, float)) and moisture <= barrier_max:
-                    st.info(f"ℹ️ Poziom wilgoci podłoża ({moisture}% CM) jest podwyższony względem normatywnego ({limit}% CM), ale nie przekracza dopuszczalnego limitu dla wykonania bariery odcinającej ({barrier_max}% CM). Wybierz sposób postępowania:")
+                    if substrate == "płyta fundamentowa" and emissions_test == "negatywny" and moisture <= limit:
+                        st.info(f"ℹ️ Wynik badania emisyjności (KRL) jest negatywny – płyta jest zbyt wilgotna. Poziom wilgoci ({moisture}% CM) nie przekracza limitu dla wykonania bariery odcinającej ({barrier_max}% CM). Wybierz sposób postępowania:")
+                    else:
+                        st.info(f"ℹ️ Poziom wilgoci podłoża ({moisture}% CM) jest podwyższony względem normatywnego ({limit}% CM), ale nie przekracza dopuszczalnego limitu dla wykonania bariery odcinającej ({barrier_max}% CM). Wybierz sposób postępowania:")
                     decision_after_cure = st.radio("Postępowanie z podwyższoną wilgocią:", [opt_dry, "Wykonanie bariery przeciwwilgociowej"], horizontal=True, key=f"decision_radio_{active_id}")
                     needs_drying_action = (decision_after_cure != "Wykonanie bariery przeciwwilgociowej")
                 else:
                     decision_after_cure = opt_dry
                     st.warning(f"⚠️ Poziom wilgoci podłoża ({moisture}% CM) przekracza dopuszczalny limit dla wykonania bariery odcinającej ({barrier_max}% CM). Jedyną opcją jest doprowadzenie podłoża do poziomu wilgotności poniżej tej wartości (poprzez dalsze osuszanie lub proces wygrzewania).")
-        else:
-            if substrate == "płyta fundamentowa":
-                if emissions_test == "negatywny":
-                    st.warning("Wynik badania emisyjności jest negatywny. Konieczność dalszego osuszania przed wykonaniem bariery przeciwwilgociowej.")
-                    decision_after_cure = "osuszanie przed barierą"
-                    needs_drying_action = True
-                else:
-                    decision_after_cure = "Wykonanie bariery przeciwwilgociowej"
+
+    if substrate == "płyta fundamentowa" and temp_already_levelled != "TAK" and not is_moisture_high and emissions_test in ["pozytywny", "negatywny"]:
+        st.info("ℹ️ Z uwagi na funkcję i grubość płyty fundamentowej zalecana jest bariera przeciwwilgociowa.")
+        decision_after_cure = "Wykonanie bariery przeciwwilgociowej"
 
     # Pre-resolve leveling variables from session state for local leveling calculation
     temp_needs_levelling = "NIE"
@@ -5451,16 +5487,20 @@ if __name__ == "__main__" and st.runtime.exists():
 
     strength_labels = {1: "bardzo słaby", 2: "słaby", 3: "umiarkowanie słaby", 4: "umiarkowanie mocny", 5: "mocny"}
 
-    if substrate == "podłoże z płyty OSB":
+    # Podłoże już wyrównane masą: oceniamy wytrzymałość MASY (suwak), także na drewnie / OSB / płytkach
+    _mass_on_top = (already_levelled == "TAK")
+    if _mass_on_top and substrate in ["podłoże z płyty OSB", "podłoże drewniane (parkiet, deska)", "płytki ceramiczne"]:
+        st.caption("Podłoże zostało wyrównane masą – oceń wytrzymałość masy samorozlewnej.")
+    if substrate == "podłoże z płyty OSB" and not _mass_on_top:
         strength_val = 5
         st.info("Ocena ogólna wytrzymałości podłoża: **mocny** — wartość ustawiona automatycznie dla płyty OSB.")
     elif substrate == "suchy jastrych (knauf, fermacell itp.)":
         strength_val = 4
         st.info("Ocena ogólna wytrzymałości podłoża: **umiarkowanie mocny** — wartość ustawiona automatycznie dla suchego jastrychu.")
-    elif substrate == "podłoże drewniane (parkiet, deska)":
+    elif substrate == "podłoże drewniane (parkiet, deska)" and not _mass_on_top:
         strength_val = 4
         st.info("Ocena ogólna wytrzymałości podłoża: **umiarkowanie mocny** — wartość ustawiona automatycznie dla podłoża drewnianego.")
-    elif substrate == "płytki ceramiczne":
+    elif substrate == "płytki ceramiczne" and not _mass_on_top:
         strength_val = 4
         st.info("Ocena ogólna wytrzymałości podłoża: **umiarkowanie mocny** — wartość ustawiona automatycznie dla płytek ceramicznych.")
     else:
@@ -5478,7 +5518,7 @@ if __name__ == "__main__" and st.runtime.exists():
             if masa_class == "C20" and needs_levelling == "NIE":
                 if flooring_type in ["lvt cienkie", "pcv w rolce", "wykładzina dywanowa"]:
                     st.info("ℹ️ Klasa wytrzymałości masy (C20) jest właściwa do zastosowania w użytku mieszkaniowym.")
-                elif flooring_type in ["deska warstwowa", "podłoga laminowana", "lvt grube z twardym rdzeniem"]:
+                elif flooring_type in ["deska warstwowa", "podłoga laminowana"]:
                     st.info("ℹ️ Klasa wytrzymałości masy (C20) pod tę okładzinę wymaga użycia kleju elastycznego.")
 
     # Dynamic check for mass strength requirements
@@ -5515,7 +5555,7 @@ if __name__ == "__main__" and st.runtime.exists():
             elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"] and class_val < 30:
                 if klej_typ != "elastyczny":
                     st.warning(f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony.")
-            elif flooring_type in ["deska warstwowa", "podłoga laminowana", "lvt grube z twardym rdzeniem"] and class_val < 25:
+            elif flooring_type in ["deska warstwowa", "podłoga laminowana"] and class_val < 25:
                 if klej_typ != "elastyczny":
                     st.warning(f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony.")
     if zakres_obszaru == "podział na sekcje":
@@ -5609,10 +5649,12 @@ if __name__ == "__main__" and st.runtime.exists():
     }
 
     # --- GENEROWANIE PROTOKOŁU W ZALEŻNOŚCI OD WYBRANEJ OKŁADZINY ---
-    if st.session_state.get("validation_error_msg"):
-        st.error(st.session_state.validation_error_msg)
+    validation_error_box = st.empty()
     if st.button(f"GENERUJ PROTOKÓŁ OGLĘDZIN DLA: {flooring_type.upper()}", type="primary", use_container_width=True):
         st.session_state["main_generated"] = True
+    # Stary komunikat walidacji pokazujemy tylko, gdy nie trwa nowa próba generowania
+    if st.session_state.get("validation_error_msg") and not st.session_state.get("main_generated", False):
+        validation_error_box.error(st.session_state.validation_error_msg)
 
     if st.session_state.get("main_generated", False):
         masa_error = ""
@@ -5650,7 +5692,7 @@ if __name__ == "__main__" and st.runtime.exists():
                     elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"] and class_val < 30:
                         if klej_typ != "elastyczny":
                             masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony."
-                    elif flooring_type in ["deska warstwowa", "podłoga laminowana", "lvt grube z twardym rdzeniem"] and class_val < 25:
+                    elif flooring_type in ["deska warstwowa", "podłoga laminowana"] and class_val < 25:
                         if klej_typ != "elastyczny":
                             masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony."
 
@@ -5664,7 +5706,7 @@ if __name__ == "__main__" and st.runtime.exists():
             sub_substrate = st.session_state.get(f"input_substrate_{sub_id}", sub["substrate_type"])
 
             # Podłoże niestabilne (demontaż / skucie całości) – obszar kończy się komunikatem
-            demolition_kind = get_demolition_stop_kind(sub_substrate, st.session_state.get(f"substrate_stable_{sub_id}"), st.session_state.get("ceramic_action"))
+            demolition_kind = get_demolition_stop_kind(sub_substrate, st.session_state.get(f"substrate_stable_{sub_id}"), st.session_state.get(f"ceramic_action_{sub_id}"))
             if demolition_kind:
                 return {"demolition_stop": demolition_kind, "substrate": sub_substrate, "area_name": sub_name, "id": sub_id,
                         "flooring_type": flooring_type, "materials": [], "images": {}}
@@ -5692,13 +5734,13 @@ if __name__ == "__main__" and st.runtime.exists():
             if sub_substrate == "płyta fundamentowa":
                 limit = 1.5 if sub_heating_exists == "TAK" else 1.8
                 barrier_max = 3.0 if sub_heating_exists == "TAK" else 5.0
-            elif sub_substrate == "jastrych cementowy":
+            elif sub_substrate in ["jastrych cementowy", "strefy mokre"]:  # strefy mokre – normy jak jastrych cementowy
                 limit = 1.5 if sub_heating_exists == "TAK" else 1.8
                 barrier_max = 3.0 if sub_heating_exists == "TAK" else 5.0
             elif sub_substrate == "jastrych anhydrytowy":
                 limit = 0.3 if sub_heating_exists == "TAK" else 0.5
                 barrier_max = 0.0 # Anhydrite has no barrier option
-            elif sub_substrate in ["podłoże drewniane (parkiet, deska)", "podłoże z płyty OSB", "płytki ceramiczne", "suchy jastrych (knauf, fermacell itp.)", "strefy mokre"]:
+            elif sub_substrate in ["podłoże drewniane (parkiet, deska)", "podłoże z płyty OSB", "płytki ceramiczne", "suchy jastrych (knauf, fermacell itp.)"]:
                 _sub_substrate_no_moisture = True
                 limit = 0
                 barrier_max = 0
@@ -5723,8 +5765,12 @@ if __name__ == "__main__" and st.runtime.exists():
                 moisture = sub_already_lev_moisture
                 if not _sub_substrate_no_moisture and sub_substrate != "masa samorozlewna":
                     jastrych_moisture = sub_jastrych_moisture_val
+                    if sub_substrate == "płyta fundamentowa":
+                        # Badanie emisyjności pod masą (pytanie 3a w ścieżce „podłoże już wyrównane”)
+                        emissions_test = st.session_state.get(f"em_test_val_{sub_id}")
             elif sub_substrate == "masa samorozlewna":
-                moisture = 1.8 if sub_masa_moisture_radio == "sucha" else 3.0 if sub_masa_moisture_radio == "mokra" else None
+                # Ocena masy w formularzu to tylko „sucha/mokra” – nie podstawiamy zmyślonych wartości CM
+                moisture = sub_masa_moisture_radio if sub_masa_moisture_radio in ["sucha", "mokra"] else None
                 podklad_moisture = sub_podklad_moisture_radio
             elif not _sub_substrate_no_moisture:
                 moisture = sub_moisture_val
@@ -5755,6 +5801,9 @@ if __name__ == "__main__" and st.runtime.exists():
             if not _sub_substrate_no_moisture and sub_substrate != "masa samorozlewna" and temp_already_levelled != "TAK":
                 if moisture is not None and moisture > limit:
                     is_moisture_high = True
+                # Płyta fundamentowa: negatywny wynik KRL = podwyższona wilgotność (bariera możliwa, jeśli spełnione pozostałe warunki)
+                if sub_substrate == "płyta fundamentowa" and emissions_test == "negatywny":
+                    is_moisture_high = True
             elif sub_substrate == "płyta fundamentowa" and temp_already_levelled != "TAK":
                 if emissions_test == "negatywny" or (moisture is not None and moisture > limit):
                     is_moisture_high = True
@@ -5762,11 +5811,20 @@ if __name__ == "__main__" and st.runtime.exists():
             decision_after_cure = "Brak działań naprawczych (wilgoć w normie)"
             needs_drying_action = False
             
-            if is_moisture_high:
+            if sub_substrate == "płyta fundamentowa" and temp_already_levelled != "TAK":
+                # Płyta fundamentowa – bariera przeciwwilgociowa zawsze (sucha: z uwagi na funkcję i grubość płyty)
+                too_wet = (moisture is not None and moisture > barrier_max)
+                not_cured = (sub_heating_exists == "TAK" and heating_curing_done_val == "NIE")
+                if too_wet or not_cured:
+                    decision_after_cure = "osuszanie przed barierą"
+                    needs_drying_action = True
+                else:
+                    decision_after_cure = "Wykonanie bariery przeciwwilgociowej"
+            elif is_moisture_high:
                 if sub_substrate == "jastrych anhydrytowy":
                     decision_after_cure = "Wyłącznie osuszanie jastrychu (brak możliwości wykonania bariery)"
                     needs_drying_action = True
-                elif sub_substrate in ["jastrych cementowy", "płyta fundamentowa"]:
+                elif sub_substrate in ["jastrych cementowy", "płyta fundamentowa", "strefy mokre"]:
                     if sub_heating_exists == "TAK" and heating_curing_done_val != "NIE DOTYCZY":
                         if sub_h_type == "bruzdowane":
                             opt_dry = "zapewnienie podłożu odpowiednich warunków do schnięcia"
@@ -5779,9 +5837,6 @@ if __name__ == "__main__" and st.runtime.exists():
 
                     if sub_heating_exists == "TAK" and heating_curing_done_val == "NIE":
                         decision_after_cure = opt_dry
-                        needs_drying_action = True
-                    elif sub_substrate == "płyta fundamentowa" and emissions_test == "negatywny":
-                        decision_after_cure = "osuszanie przed barierą"
                         needs_drying_action = True
                     else:
                         exceeds = False
@@ -5875,6 +5930,9 @@ if __name__ == "__main__" and st.runtime.exists():
                     if already_levelled == "NIE":
                         leveling_thickness = lvt_lev_thick
                         leveling_mesh = st.session_state.get(f"lvt_lev_mesh_{sub_id}", "bez siatki")
+                        # Ogrzewanie bruzdowane (masa) / elektryczne powierzchniowe: formularz sam ustawia masę 5 mm
+                        if sub_heating_exists == "TAK" and (sub_h_type == "elektryczne (powierzchniowe)" or (sub_h_type == "bruzdowane" and sub_bruzdowane_wybor == "masa samorozlewna")):
+                            leveling_thickness = 5
                 elif flooring_type in ["wykładzina dywanowa", "pcv w rolce"]:
                     needs_levelling = needs_lev_radio
                     if needs_levelling == "TAK":
@@ -5997,6 +6055,13 @@ if __name__ == "__main__" and st.runtime.exists():
                         presso_results.append(val)
             
             strength_val = st.session_state.get(f"strength_val_slider_{sub_id}", 3)
+            # Dla tych podłoży formularz nie pokazuje suwaka, tylko ustawia wytrzymałość automatycznie – protokół musi użyć tej samej wartości
+            # (nie dotyczy ścieżki „podłoże już wyrównane” – tam wytrzymałość opisuje masę, nie podłoże pod nią)
+            if temp_already_levelled != "TAK":
+                if sub_substrate == "podłoże z płyty OSB":
+                    strength_val = 5
+                elif sub_substrate in ["suchy jastrych (knauf, fermacell itp.)", "podłoże drewniane (parkiet, deska)", "płytki ceramiczne"]:
+                    strength_val = 4
             
             # Slider class mapping
             strength_labels = {
@@ -6029,6 +6094,24 @@ if __name__ == "__main__" and st.runtime.exists():
             img_presso = st.session_state.get(f"img_presso_{sub_id}", [])
             img_dod = st.session_state.get(f"img_dod_{sub_id}", [])
             
+            # Odpowiedzi na pytania, których formularz przy obecnych odpowiedziach NIE pokazuje, nie mogą wpływać na protokół
+            # (aplikacja pamięta ukryte odpowiedzi, np. po zmianie podłoża albo po zaznaczeniu wylania masy).
+            if sub_substrate == "suchy jastrych (knauf, fermacell itp.)":
+                # Suchy jastrych: brak pytań o pęknięcia, ubytki, miejscowe wyrównanie, matę gumowo-korkową i miejscową flizelinę
+                cracks_pek = "NIE"; pek_meters = 0.0
+                holes = "NIE"; hole_details = ""; holes_depth = None
+                local_leveling = "NIE"; local_leveling_kg = None; local_leveling_details = ""
+                cork_rubber = "NIE"; local_fleece = "NIE"; local_fleece_m2 = 0.0
+                if needs_levelling == "TAK":
+                    # Masa z siatką na suchym jastrychu wyklucza płytę RP i matę flizelinową (komunikat w formularzu)
+                    whole_rp = "NIE"; whole_fleece = "NIE"
+            elif needs_levelling == "TAK":
+                # Przy wylaniu masy formularz pyta tylko o płytę RP (4aa) – bez flizeliny, maty gumowo-korkowej i miejscowej flizeliny
+                whole_fleece = "NIE"; cork_rubber = "NIE"; local_fleece = "NIE"; local_fleece_m2 = 0.0
+            if whole_fleece == "TAK":
+                # Pytanie o miejscową flizelinę (4c) pojawia się tylko, gdy nie ma flizeliny na całości
+                local_fleece = "NIE"; local_fleece_m2 = 0.0
+
             # Package it
             return {
                 "include_cost": False, # Always false inside areas to disable individual lists
@@ -6057,6 +6140,10 @@ if __name__ == "__main__" and st.runtime.exists():
                 "szpachlowanie_laczen": szpachlowanie_laczen,
                 "requires_demolition": _force_levelling,
                 "partial_tile_removal": partial_tile_removal,
+                "under_mass_action": st.session_state.get(f"under_mass_action_{sub_id}"),
+                # Masa wymuszona przez ogrzewanie (bruzdowane → masa, elektryczne powierzchniowe): technologia opisana w bloku ogrzewania
+                "forced_by_heating": (sub_heating_exists == "TAK" and (sub_h_type == "elektryczne (powierzchniowe)" or (sub_h_type == "bruzdowane" and sub_bruzdowane_wybor == "masa samorozlewna"))),
+                "skip_standard_leveling": (sub_heating_exists == "TAK" and (sub_h_type == "elektryczne (powierzchniowe)" or (sub_h_type == "bruzdowane" and sub_bruzdowane_wybor == "masa samorozlewna"))),
                 "has_adhesive_residues": temp_has_adhesive_residues,
                 "local_leveling": local_leveling,
                 "local_leveling_kg": local_leveling_kg,
@@ -6136,7 +6223,7 @@ if __name__ == "__main__" and st.runtime.exists():
             if not substrate:
                 return "Proszę wybrać rodzaj podłoża w sekcji głównej (Punkt 1: Rodzaj podłoża)!", {"input_substrate"}
                 
-            _substrate_no_moisture = substrate in ["podłoże drewniane (parkiet, deska)", "podłoże z płyty OSB", "płytki ceramiczne", "suchy jastrych (knauf, fermacell itp.)", "strefy mokre"]
+            _substrate_no_moisture = substrate in ["podłoże drewniane (parkiet, deska)", "podłoże z płyty OSB", "płytki ceramiczne", "suchy jastrych (knauf, fermacell itp.)"]
             
             if substrate == "podłoże drewniane (parkiet, deska)" and dane.get("substrate_stable") is None:
                 err = "Proszę określić stabilność podłoża w sekcji głównej (Punkt 1a: Stabilność podłoża)!"
@@ -6162,8 +6249,11 @@ if __name__ == "__main__" and st.runtime.exists():
                 hl = {"moisture_val"}
             elif substrate == "płyta fundamentowa" and emissions_test is None:
                 err = "Proszę określić wynik badania emisyjności w sekcji \"Wilgotność podłoża\" (Punkt 3a: Badanie emisyjności)!"
-                hl = {"emissions_test_val"}
-            elif flooring_type in ["lvt cienkie", "pcv w rolce", "wykładzina dywanowa"] and needs_levelling == "NIE" and already_levelled == "NIE" and szpachlowanie_laczen != "TAK" and substrate not in ["suchy jastrych (knauf, fermacell itp.)", "masa samorozlewna"]:
+                hl = {"em_test_val"} if temp_already_levelled == "TAK" else {"emissions_test_val"}
+            elif substrate == "płyta fundamentowa" and emissions_test == "nie badano":
+                err = "⚠️ **Badanie emisyjności metodą KRL jest dla płyty fundamentowej obowiązkowe.** Bez wykonanego badania KRL nie można wygenerować protokołu (Punkt 3a: Badanie emisyjności)."
+                hl = {"em_test_val"} if temp_already_levelled == "TAK" else {"emissions_test_val"}
+            elif not dane.get("forced_by_heating") and flooring_type in ["lvt cienkie", "pcv w rolce", "wykładzina dywanowa"] and needs_levelling == "NIE" and already_levelled == "NIE" and szpachlowanie_laczen != "TAK" and substrate not in ["suchy jastrych (knauf, fermacell itp.)", "masa samorozlewna"]:
                 nazwa_map = {
                     "lvt cienkie": "LVT cienkie",
                     "pcv w rolce": "PCV w rolce",
@@ -6172,7 +6262,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 nazwa = nazwa_map.get(flooring_type, flooring_type)
                 err = f"⚠️ **Błąd:** Pod okładzinę {nazwa} wymagane jest wyrównanie podłoża. Proszę przejść do sekcji \"Dodatkowe czynności przygotowawcze\" i uzupełnić Punkt 4/4a (zaznaczyć wylanie masy lub wcześniejsze wyrównanie)."
                 hl = {"needs_lev_radio", "already_lev_radio"}
-            elif needs_levelling == "TAK" and (dane.get("leveling_thickness") is None or dane.get("leveling_thickness") <= 0):
+            elif needs_levelling == "TAK" and not dane.get("forced_by_heating") and (dane.get("leveling_thickness") is None or dane.get("leveling_thickness") <= 0):
                 if flooring_type == "lvt cienkie":
                     err = "⚠️ **Błąd:** Pod okładzinę LVT cienkie wymagane jest wylanie masy samorozlewnej. Proszę przejść do sekcji \"Dodatkowe czynności przygotowawcze\" i podać planowaną grubość masy (grubość musi być większa niż 0 mm)."
                     hl = {"lvt_lev_thick"}
@@ -6182,11 +6272,12 @@ if __name__ == "__main__" and st.runtime.exists():
                 else:
                     err = "⚠️ **Błąd:** Zaznaczono planowane wyrównanie podłoża masą samorozlewną. Proszę przejść do sekcji \"Dodatkowe czynności przygotowawcze\" i podać planowaną grubość masy w Punkcie 4a."
                     hl = {"lev_thick_other"}
-            elif decision_after_cure == "Wykonanie bariery przeciwwilgociowej" and strength_val == 1 and not dane.get("curing_not_done"):
+            elif decision_after_cure == "Wykonanie bariery przeciwwilgociowej" and strength_val == 1 and not dane.get("curing_not_done") and substrate != "płyta fundamentowa":  # płyta: PS 275, potem bariera
                 err = "⚠️ **Błąd technologiczny:** Jeśli podłoże jest bardzo słabe, **nie można** wykonać bariery przeciwwilgociowej (niezależnie od tego, czy wylewamy masę, czy kleimy bezpośrednio). **Musisz doprowadzić jastrych do normatywnego poziomu wilgoci.**, żeby móc go zagruntować i wzmocnić. Zmień opcję w sekcji \"Wilgotność podłoża\" (pytanie o postępowanie z podwyższoną wilgocią) na osuszanie."
                 hl = set()
                 
-            if not err:
+            # Przy kardynalnym błędzie wilgoci (brak możliwości montażu) wymagania co do kleju/wytrzymałości masy nie mają znaczenia
+            if not err and not is_cardinal_moisture_error(dane):
                 masa_error = None
                 masa_class = dane.get("masa_class")
                 if (substrate == "masa samorozlewna" or temp_already_levelled == "TAK") and masa_class and needs_levelling == "NIE":
@@ -6209,7 +6300,7 @@ if __name__ == "__main__" and st.runtime.exists():
                     elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"] and class_val < 30:
                         if klej_typ != "elastyczny":
                             masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony."
-                    elif flooring_type in ["deska warstwowa", "podłoga laminowana", "lvt grube z twardym rdzeniem"] and class_val < 25:
+                    elif flooring_type in ["deska warstwowa", "podłoga laminowana"] and class_val < 25:
                         if klej_typ != "elastyczny":
                             masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony."
                 if masa_error:
@@ -6269,6 +6360,8 @@ if __name__ == "__main__" and st.runtime.exists():
             sub_name = st.session_state.substrates[error_sub_idx]["area_name"]
             st.session_state.validation_error_msg = f"Obszar '{sub_name}': {err}"
             st.session_state.highlight_fields = hl
+            # Kasujemy flagę generowania – inaczej po st.rerun() walidacja odpala się w kółko (nieskończona pętla)
+            st.session_state["main_generated"] = False
             st.rerun()
         else:
             st.session_state.validation_error_msg = None
@@ -6301,7 +6394,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 
                 if len(list_of_dane_protokolow) > 1:
                     rep.markdown(f"\n---")
-                    rep.markdown(f"### **Obszar {idx + 1}: {sub_name} ({sub_substrate})**")
+                    rep.markdown(f"### **Obszar {idx + 1}: {sub_name} ({sub_substrate})**" if sub_name else f"### **Obszar {idx + 1} ({sub_substrate})**")
                 
                 # Call the corresponding report generator for the area
                 if dane.get("demolition_stop"):
@@ -6541,3 +6634,4 @@ ZAMAWIANE MATERIAŁY (PEŁNE OPAKOWANIA):
                         )
             else:
                 st.error("⚠️ Brak bibliotek do generowania Word/PDF. Dodaj plik `requirements.txt` w swoim repozytorium na GitHubie z zawartością:\n```\npython-docx\nfpdf2\n```")
+    
