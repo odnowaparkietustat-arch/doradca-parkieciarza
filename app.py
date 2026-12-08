@@ -330,16 +330,36 @@ def info_bulb(key: str, title: str, description: str, image_path = None, help_to
             # image_path can be a string or a list of strings
             image_paths = [image_path] if isinstance(image_path, str) else image_path
             
+            script_dir = os.path.dirname(os.path.abspath(__file__))
+
+            def _find_image(name):
+                # 1) obok pliku aplikacji, 2) w podfolderach (bez względu na wielkość liter)
+                direct = os.path.join(script_dir, name)
+                if os.path.exists(direct):
+                    return direct
+                target = os.path.basename(name).lower()
+                for root, dirs, files in os.walk(script_dir):
+                    dirs[:] = [d for d in dirs if not d.startswith(".")]
+                    for f in files:
+                        if f.lower() == target:
+                            return os.path.join(root, f)
+                return None
+
             resolved_paths = []
-            for path in image_paths:
-                if not os.path.isabs(path) and not path.startswith("http") and not path.startswith("data:"):
-                    script_dir = os.path.dirname(os.path.abspath(__file__))
-                    resolved_paths.append(os.path.join(script_dir, path))
-                else:
+            found = []  # (ścieżka, nazwa zakładki)
+            for i, path in enumerate(image_paths):
+                label = tab_names[i] if (tab_names and len(tab_names) == len(image_paths)) else None
+                if path.startswith("http") or path.startswith("data:") or os.path.isabs(path):
                     resolved_paths.append(path)
-            
-            # Filter only existing/valid paths
-            existing_paths = [p for p in resolved_paths if os.path.exists(p) or p.startswith("http") or p.startswith("data:")]
+                    if path.startswith("http") or path.startswith("data:") or os.path.exists(path):
+                        found.append((path, label))
+                else:
+                    resolved_paths.append(os.path.join(script_dir, path))
+                    hit = _find_image(path)
+                    if hit:
+                        found.append((hit, label))
+
+            existing_paths = [p for p, _ in found]
             
             def render_image_and_text(p):
                 col1, col2 = st.columns([1.1, 1.9])
@@ -355,7 +375,7 @@ def info_bulb(key: str, title: str, description: str, image_path = None, help_to
             if len(existing_paths) == 1:
                 render_image_and_text(existing_paths[0])
             elif len(existing_paths) > 1:
-                labels = tab_names if (tab_names and len(tab_names) == len(existing_paths)) else [f"Zdjęcie {i+1}" for i in range(len(existing_paths))]
+                labels = [lab if lab else f"Zdjęcie {i+1}" for i, (_, lab) in enumerate(found)]
                 tabs = st.tabs(labels)
                 for i, tab in enumerate(tabs):
                     with tab:
@@ -5487,11 +5507,11 @@ if __name__ == "__main__" and st.runtime.exists():
             title="Badanie wytrzymałości podłoża testem rysika",
             description="**Podstawowym testem wytrzymałości podkładu jest test rysika.** Na podstawie tego badania jesteśmy w stanie odpowiednio skategoryzować jakość podkładu.",
             image_path=[
-                "badanie_rysikiem_mocny.png",
-                "badanie_rysikiem_umiarkowanie_slaby.png",
-                "badanie_rysikiem_umiarkowanie_mocny.png",
-                "badanie_rysikiem_slaby.png",
-                "badanie_rysikiem_bardzo_slaby.png"
+                "badanie_rysikiem_mocny.jpg",
+                "badanie_rysikiem_umiarkowanie_mocny.jpg",
+                "badanie_rysikiem_umiarkowanie_slaby.jpg",
+                "badanie_rysikiem_slaby.jpg",
+                "badanie_rysikiem_bardzo_slaby.jpg"
             ],
             tab_names=["Mocny", "Umiarkowanie mocny", "Umiarkowanie słaby", "Słaby", "Bardzo słaby"]
         )
