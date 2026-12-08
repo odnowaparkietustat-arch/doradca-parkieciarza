@@ -18,10 +18,17 @@ except ImportError:
     FPDF = object  # zastępczo – żeby definicja klasy WakolPDF nie przerwała aplikacji, gdy brak bibliotek
 
 # ==========================================
+# USTAWIENIA
+# ==========================================
+# Produkty Mapei i Uzin są w kodzie (katalogi i technologie), ale na razie ukryte w aplikacji.
+# Aby przywrócić wybór firmy w formularzu, zmień na: SHOW_OTHER_BRANDS = True
+SHOW_OTHER_BRANDS = False
+
+# ==========================================
 # 1. KONFIGURACJA STRONY I WSPÓLNE FUNKCJE
 # ==========================================
 if st.runtime.exists():
-    st.set_page_config(page_title="Ekspert Parkieciarski WAKOL", layout="wide")
+    st.set_page_config(page_title="WAKOL Doradca Technologiczny", layout="wide")
 
 if st.runtime.exists():
     import streamlit.components.v1 as components
@@ -1190,7 +1197,7 @@ def render_demolition_protocol(nazwa_klienta, miejscowosc, adres, autor, data_ba
     rep.write(f"Dotyczy: Protokół z oględzin inwestycji w obiekcie:\nAdres: {adres}, {miejscowosc}\nDla: {nazwa_klienta}\n\nSzanowni Państwo,\n\nW dniu {data_badania.strftime('%d.%m.%Y')} dokonano wstępnych oględzin podłoża przed przyklejeniem okładziny ({flooring_type}).\n\n")
     rep.markdown("#### **I. Oględziny i badania**")
     render_demolition_stop(flooring_type, substrate, kind, rep)
-    rep.write("\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+    rep.write("\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
     st.markdown(rep.get_markdown())
     st.divider()
     if EXPORTS_READY:
@@ -3314,7 +3321,7 @@ def render_wersja_pro(nazwa_klienta, miejscowosc, adres, autor, data_badania):
         rep.write("\n---\n")
         render_potrzebne_materialy(dane_pro, rep)
         
-        rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, przestrzegając reguł rzemiosła i obowiązujących norm oraz instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**Pressomess, CM, Rysik, GAN Compact B.**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+        rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, przestrzegając reguł rzemiosła i obowiązujących norm oraz instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**Pressomess, CM, Rysik, GAN Compact B.**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
         
         st.markdown(rep.get_markdown())
 
@@ -4331,7 +4338,8 @@ if __name__ == "__main__" and st.runtime.exists():
 
     col_title, col_reset = st.columns([3, 1], vertical_alignment="center")
     with col_title:
-        st.title("📄 Generator Protokołu Oględzin")
+        st.title("🛠️ WAKOL Doradca Technologiczny")
+        st.caption("Dobór technologii przygotowania podłoża i klejenia okładzin WAKOL • protokół oględzin • kosztorys materiałowy. Zalecenia mają charakter informacyjny – Loba-Wakol Polska nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol.")
     with col_reset:
         if st.button("🔄 Wyczyść formularz", use_container_width=True):
             st.session_state.clear()
@@ -4497,8 +4505,11 @@ if __name__ == "__main__" and st.runtime.exists():
         st.stop()
 
 
-    st.markdown("---")
-    firma = st.radio("🏢 Wybierz firmę:", ["Wakol", "Mapei", "Uzin"], horizontal=True, key="input_firma")
+    if SHOW_OTHER_BRANDS:
+        st.markdown("---")
+        firma = st.radio("🏢 Wybierz firmę:", ["Wakol", "Mapei", "Uzin"], horizontal=True, key="input_firma")
+    else:
+        firma = "Wakol"  # Mapei i Uzin ukryte – patrz SHOW_OTHER_BRANDS na początku pliku
     if firma == "Mapei":
         PRODUCTS = PRODUCTS_MAPEI
     elif firma == "Uzin":
@@ -6448,7 +6459,7 @@ if __name__ == "__main__" and st.runtime.exists():
             # Render the combined costing table at the end
             render_combined_potrzebne_materialy(global_materials, include_cost, rep)
             
-            rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, przestrzegając reguł rzemiosła i obowiązujących norm oraz instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**Pressomess, CM, Rysik, GAN Compact B.**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+            rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, przestrzegając reguł rzemiosła i obowiązujących norm oraz instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**Pressomess, CM, Rysik, GAN Compact B.**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
             
             # Wyświetlenie na ekranie
             st.markdown(rep.get_markdown())
@@ -6634,4 +6645,3 @@ ZAMAWIANE MATERIAŁY (PEŁNE OPAKOWANIA):
                         )
             else:
                 st.error("⚠️ Brak bibliotek do generowania Word/PDF. Dodaj plik `requirements.txt` w swoim repozytorium na GitHubie z zawartością:\n```\npython-docx\nfpdf2\n```")
-    
