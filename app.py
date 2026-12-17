@@ -747,6 +747,8 @@ PRODUCTS_WAKOL = {
     'MS 230': {'name': 'WAKOL MS 230 (klej)', 'usage': 1350, 'sizes': [18], 'text': "", 'price': 15.00},
     'MS 230 (B11 cement)': {'name': 'WAKOL MS 230 (klej)', 'usage': 1150, 'sizes': [18], 'text': "", 'price': 15.00},
     'MS 230 (B5 masa)': {'name': 'WAKOL MS 230 (klej)', 'usage': 900, 'sizes': [18], 'text': "", 'price': 15.00},
+    'MS 260 (B11 cement)': {'name': 'WAKOL MS 260 (klej)', 'usage': 1150, 'sizes': [18], 'text': "", 'price': 13.46},
+    'MS 260 (B5 masa)': {'name': 'WAKOL MS 260 (klej)', 'usage': 900, 'sizes': [18], 'text': "", 'price': 13.46},
     'MS 260': {'name': 'WAKOL MS 260 (klej)', 'usage': 1350, 'sizes': [18], 'text': "", 'price': 13.46},
     'MS 552': {'name': 'WAKOL MS 552 (klej do stref mokrych)', 'usage': 350, 'sizes': [13], 'text': "", 'price': 62.87},
     'D 3318': {'name': 'WAKOL D 3318 (klej)', 'usage': 350, 'sizes': [13], 'text': "", 'price': 17.60},
@@ -815,6 +817,8 @@ PRODUCTS_MAPEI.update({
     'MS 230':                {'name': 'Mapei Ultrabond ECO S948 1K (klej)',      'usage': 1350, 'sizes': [15],          'text': "",                         'price': 29.27},
     'MS 230 (B11 cement)':   {'name': 'Mapei Ultrabond ECO S948 1K (klej)',      'usage': 1150, 'sizes': [15],          'text': "",                         'price': 29.27},
     'MS 230 (B5 masa)':      {'name': 'Mapei Ultrabond ECO S948 1K (klej)',      'usage': 900,  'sizes': [15],          'text': "",                         'price': 29.27},
+    'MS 260 (B11 cement)':                {'name': 'Mapei Ultrabond Eco S955 1K (klej)',      'usage': 1150, 'sizes': [14],          'text': "",                         'price': 21.48},
+    'MS 260 (B5 masa)':                {'name': 'Mapei Ultrabond Eco S955 1K (klej)',      'usage': 900, 'sizes': [14],          'text': "",                         'price': 21.48},
     'MS 552':                {'name': 'Mapei Ultrabond ECO MS 4LVT (klej)',      'usage': 350,  'sizes': [7],           'text': "",                         'price': 42.39},
     'D 3318':                {'name': 'Mapei Ultrabond ECO 4 LVT (klej)',        'usage': 300,  'sizes': [14, 4],       'text': "",                         'price': 18.58},
     'D 3308':                {'name': 'Mapei Rollcoll (klej do wykładziny)',     'usage': 400,  'sizes': [16, 5, 1],    'text': "",                         'price': 22.44},
@@ -858,6 +862,8 @@ PRODUCTS_UZIN.update({
     'MS 230':                {'name': 'Uzin MK 140 (klej)',                 'usage': 1350, 'sizes': [16, 12],    'text': "",                'price': 21.85},
     'MS 230 (B11 cement)':   {'name': 'Uzin MK 140 (klej)',                 'usage': 1150, 'sizes': [16, 12],    'text': "",                'price': 21.85},
     'MS 230 (B5 masa)':      {'name': 'Uzin MK 140 (klej)',                 'usage': 900,  'sizes': [16, 12],    'text': "",                'price': 21.85},
+    'MS 260 (B11 cement)':                {'name': 'Uzin MK 200 (klej)',                 'usage': 1150, 'sizes': [16],    'text': "",                'price': 25.91},
+    'MS 260 (B5 masa)':                {'name': 'Uzin MK 200 (klej)',                 'usage': 900, 'sizes': [16],    'text': "",                'price': 25.91},
     'MS 260':                {'name': 'Uzin MK 200 (klej)',                 'usage': 1350, 'sizes': [16],    'text': "",                'price': 25.91},
     'PU 225':                {'name': 'Uzin MK 90 (klej)',                  'usage': 1250, 'sizes': [10],    'text': "",                'price': 19.51},
     'MS 552':                {'name': 'Uzin KE 68 (klej do stref mokrych)', 'usage': 350,  'sizes': [8.5],   'text': "",                'price': 76.52},
@@ -1298,7 +1304,7 @@ def render_demolition_protocol(nazwa_klienta, miejscowosc, adres, autor, data_ba
     rep.write(f"Dotyczy: Protokół z oględzin inwestycji w obiekcie:\nAdres: {adres}, {miejscowosc}\nDla: {nazwa_klienta}\n\nSzanowni Państwo,\n\nW dniu {data_badania.strftime('%d.%m.%Y')} dokonano wstępnych oględzin podłoża przed przyklejeniem okładziny ({flooring_type}).\n\n")
     rep.markdown("#### **I. Oględziny i badania**")
     render_demolition_stop(flooring_type, substrate, kind, rep)
-    rep.write("\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numerem telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+    rep.write("W przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numerem telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
     st.markdown(podlinkuj_produkty_wakol(rep.get_markdown()))
     st.divider()
     if EXPORTS_READY:
@@ -1308,10 +1314,10 @@ def render_demolition_protocol(nazwa_klienta, miejscowosc, adres, autor, data_ba
         base_filename = f"{safe_adres}_{safe_miejscowosc}_Protokol_{firma}_{safe_klient}_{data_badania.strftime('%d-%m-%Y')}"
         col_d1, col_d2 = st.columns(2)
         with col_d1:
-            docx_file = generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+            docx_file = cached_generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
             st.download_button(label="📄 Pobierz jako plik Word (.docx)", data=docx_file, file_name=f"{base_filename}.docx", mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True)
         with col_d2:
-            pdf_file = generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+            pdf_file = cached_generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
             if pdf_file:
                 st.download_button(label="📕 Pobierz jako plik PDF (.pdf)", data=pdf_file, file_name=f"{base_filename}.pdf", mime="application/pdf", use_container_width=True)
 
@@ -2146,9 +2152,14 @@ def generate_report_deska_warstwowa(dane, rep):
     if has_decoupling:
         rep.write(f"Z uwagi na montaż na macie flizelinowej, płycie RP lub gumokorku, klejenie okładziny należy przeprowadzić przy użyciu dwuskładnikowego kleju poliuretanowego **{PRODUCTS['PU 225']['name']}** (szpachla B11, zużycie: 1250 g/m²).")
         write_and_track(dane, rep, 'PU 225')
-    elif _is_laminated and dane.get('klej_typ') != "bezprzesuwny":  # laminat: elastyczny = MS 230 (B11); bezprzesuwny = PU 225 (niżej)
-        rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju do parkietu **{PRODUCTS['MS 230 (B11 cement)']['name']}** (szpachla B11, zużycie: 1150 g/m²).")
-        write_and_track(dane, rep, 'MS 230 (B11 cement)')
+    elif _is_laminated and (
+        ((dane['substrate'] == "masa samorozlewna" or dane.get('already_levelled') == "TAK") and dane['strength_val'] == 3)
+        or (dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['strength_val'] == 1)
+    ):  # laminat: słabe podłoże wymagałoby kleju elastycznego, a laminat tylko bezprzesuwnie -> brak możliwości klejenia
+        rep.write("**Brak możliwości klejenia podłogi laminowanej na tym podłożu.** Z uwagi na niską wytrzymałość podłoża wymagany byłby klej elastyczny, a podłogę laminowaną klei się wyłącznie klejem bezprzesuwnym. Montaż jedynie na pływająco albo klejenie po uzbrojeniu podłoża matą flizelinową lub płytą RP.")
+    elif _is_laminated:  # laminat: zawsze klej bezprzesuwny PU 225
+        rep.write(f"Podłogę laminowaną klei się wyłącznie klejem bezprzesuwnym. Klejenie okładziny należy przeprowadzić przy użyciu dwuskładnikowego kleju poliuretanowego **{PRODUCTS['PU 225']['name']}** (szpachla B11, zużycie: 1250 g/m²).")
+        write_and_track(dane, rep, 'PU 225')
     elif dane['substrate'] == "strefy mokre":
         if dane.get('klej_typ') == "bezprzesuwny":
             rep.write("Z uwagi na montaż w strefie mokrej, mimo wyboru systemu bezprzesuwnego, konieczne jest zastosowanie kleju polimerowego klasy MS 260.")
@@ -2587,14 +2598,14 @@ def generate_report_lvt_grube(dane, rep):
         rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju polimerowego twardo-elastycznego **{PRODUCTS['MS 260']['name']}** (szpachla B13, zużycie: 1350 g/m²).")
         write_and_track(dane, rep, 'MS 260')
     elif dane['needs_levelling'] == "TAK" or dane['substrate'] == "masa samorozlewna":
-        rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['MS 230']['name']}** (szpachla B3, zużycie: 900 g/m²).")
-        write_and_track(dane, rep, 'MS 230 (B5 masa)')
+        rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['MS 260']['name']}** (szpachla B3, zużycie: 900 g/m²).")
+        write_and_track(dane, rep, 'MS 260 (B5 masa)')
     elif dane['substrate'] == "jastrych cementowy":
-        rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['MS 230']['name']}** (szpachla B11, zużycie: 1150 g/m²).")
-        write_and_track(dane, rep, 'MS 230 (B11 cement)')
+        rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['MS 260']['name']}** (szpachla B11, zużycie: 1150 g/m²).")
+        write_and_track(dane, rep, 'MS 260 (B11 cement)')
     else:
-        rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['MS 230']['name']}** (szpachla B13, zużycie: 1350 g/m²).")
-        write_and_track(dane, rep, 'MS 230')
+        rep.write(f"Klejenie okładziny należy przeprowadzić przy użyciu kleju **{PRODUCTS['MS 260']['name']}** (szpachla B13, zużycie: 1350 g/m²).")
+        write_and_track(dane, rep, 'MS 260')
     render_potrzebne_materialy(dane, rep)
 
 # --- SEKCJA: PCV W ROLCE ---
@@ -3307,6 +3318,38 @@ def generate_pdf(md_text, data_badania_str, autor_str, images=None):
         return output.encode('latin-1')
     return bytes(output)
 
+# --- PRZYSPIESZENIE: pliki Word/PDF generowane raz, a nie przy każdym kliknięciu ---
+def _klucz_zdjec(images):
+    import hashlib
+    if not images:
+        return ()
+    klucz = []
+    for kat, lista in images.items():
+        for img in (lista or []):
+            try:
+                dane = img.getvalue() if hasattr(img, "getvalue") else None
+                if dane is None:
+                    img.seek(0); dane = img.read(); img.seek(0)
+                klucz.append((kat, hashlib.md5(dane).hexdigest()))
+            except Exception:
+                klucz.append((kat, id(img)))
+    return tuple(klucz)
+
+def _dokument_z_pamieci(rodzaj, funkcja, md_text, data_str, autor_str, images=None):
+    klucz = (rodzaj, md_text, data_str, autor_str, _klucz_zdjec(images))
+    pamiec = st.session_state.setdefault("_pamiec_dokumentow", {})
+    if klucz not in pamiec:
+        if len(pamiec) > 8:
+            pamiec.clear()
+        pamiec[klucz] = funkcja(md_text, data_str, autor_str, images)
+    return pamiec[klucz]
+
+def cached_generate_docx(md_text, data_str='', autor_str='', images=None):
+    return _dokument_z_pamieci("docx", generate_docx, md_text, data_str, autor_str, images)
+
+def cached_generate_pdf(md_text, data_str, autor_str, images=None):
+    return _dokument_z_pamieci("pdf", generate_pdf, md_text, data_str, autor_str, images)
+
 def render_wersja_pro(nazwa_klienta, miejscowosc, adres, autor, data_badania):
     st.markdown("### 🛠️ Wersja PRO - Ręczny Kreator Protokołu")
     
@@ -3422,7 +3465,7 @@ def render_wersja_pro(nazwa_klienta, miejscowosc, adres, autor, data_badania):
         rep.write("\n---\n")
         render_potrzebne_materialy(dane_pro, rep)
         
-        rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, z zachowaniem zasad sztuki budowlanej, obowiązujących norm i instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**PressoMess, CM, rysik, GAN Compact B**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numerem telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+        rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, z zachowaniem zasad sztuki budowlanej, obowiązujących norm i instrukcji.\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numerem telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
         
         st.markdown(podlinkuj_produkty_wakol(rep.get_markdown()))
 
@@ -3434,10 +3477,10 @@ def render_wersja_pro(nazwa_klienta, miejscowosc, adres, autor, data_badania):
             base_filename = f"{safe_adres}_{safe_miejscowosc}_Protokol_PRO_Wakol_{safe_klient}_{data_badania.strftime('%d-%m-%Y')}"
             col_d1, col_d2 = st.columns(2)
             with col_d1:
-                docx_file = generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+                docx_file = cached_generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
                 st.download_button(label="📄 Pobierz jako plik Word (.docx)", data=docx_file, file_name=f"{base_filename}.docx", mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True, key="pro_dl_docx")
             with col_d2:
-                pdf_file = generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+                pdf_file = cached_generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
                 if pdf_file:
                     st.download_button(label="📕 Pobierz jako plik PDF (.pdf)", data=pdf_file, file_name=f"{base_filename}.pdf", mime="application/pdf", use_container_width=True, key="pro_dl_pdf")
         else:
@@ -3728,10 +3771,10 @@ ZAMAWIANE MATERIAŁY (PEŁNE OPAKOWANIA):
             base_filename = f"{safe_adres}_{safe_miejscowosc}_Protokol_PRO_Wakol_{safe_klient}_{data_str}"
             
             with col_d1:
-                docx_file = generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+                docx_file = cached_generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
                 st.download_button(label="📄 Pobierz jako plik Word (.docx)", data=docx_file, file_name=f"{base_filename}.docx", mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True)
             with col_d2:
-                pdf_file = generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
+                pdf_file = cached_generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, None)
                 if pdf_file:
                     st.download_button(label="📕 Pobierz jako plik PDF (.pdf)", data=pdf_file, file_name=f"{base_filename}.pdf", mime="application/pdf", use_container_width=True)
 
@@ -4623,21 +4666,25 @@ if __name__ == "__main__" and st.runtime.exists():
     flooring_options = ["deska warstwowa", "podłoga laminowana", "lity parkiet", "mozaika drewniana", "deska lita", "wykładzina dywanowa", "pcv w rolce", "lvt cienkie", "lvt grube z twardym rdzeniem"]
     curr_flooring = st.session_state.get("input_flooring_type", "deska warstwowa")
     flooring_idx = flooring_options.index(curr_flooring) if curr_flooring in flooring_options else 0
-    flooring_type = st.selectbox("Wybierz rodzaj okładziny (Sekcja):", flooring_options, index=flooring_idx, key="input_flooring_type")
+    flooring_type = st.selectbox("Wybierz rodzaj okładziny (Sekcja):", flooring_options, index=flooring_idx, key="input_flooring_type", format_func=lambda x: "lvt grube z twardym rdzeniem (np. SPC)" if x == "lvt grube z twardym rdzeniem" else x)
 
     if "prev_flooring_type" not in st.session_state:
         st.session_state.prev_flooring_type = flooring_type
     if st.session_state.prev_flooring_type != flooring_type:
         st.session_state.prev_flooring_type = flooring_type
-        st.session_state["input_klej_typ"] = "elastyczny" if flooring_type == "podłoga laminowana" else "bezprzesuwny"
+        st.session_state["input_klej_typ"] = "bezprzesuwny"
 
     klej_typ = "bezprzesuwny"
     lvt_bottom_type = None
     parkiet_pattern = None
     szpachlowanie_laczen = "NIE"
     if flooring_type in ["deska warstwowa", "podłoga laminowana", "lity parkiet", "mozaika drewniana", "deska lita"]:  # LVT grube – klej dobierany automatycznie
-        default_klej_idx = 0 if flooring_type == "podłoga laminowana" else 1
+        default_klej_idx = 1
         klej_typ = st.radio("Rodzaj kleju:", ["elastyczny", "bezprzesuwny"], index=default_klej_idx, horizontal=True, key="input_klej_typ")
+        if flooring_type == "podłoga laminowana" and klej_typ == "elastyczny":
+            st.warning("⚠️ **Podłogę laminowaną klei się wyłącznie klejem bezprzesuwnym (WAKOL PU 225).** Protokół zostanie przygotowany z klejem bezprzesuwnym.")
+        if flooring_type == "podłoga laminowana":
+            klej_typ = "bezprzesuwny"
         active_sub_idx = st.session_state.get("active_tab", 0)
         if "substrates" in st.session_state and active_sub_idx < len(st.session_state.substrates):
             sub = st.session_state.substrates[active_sub_idx]
@@ -4647,7 +4694,9 @@ if __name__ == "__main__" and st.runtime.exists():
             temp_needs_levelling = st.session_state.get(f"needs_levelling_{sub_id}", "NIE")
             temp_strength = st.session_state.get(f"strength_val_slider_{sub_id}", 3)
             is_mass = (temp_sub == "masa samorozlewna" or temp_already_levelled == "TAK") and temp_needs_levelling == "NIE"
-            if is_mass and klej_typ != "elastyczny":
+            if is_mass and flooring_type == "podłoga laminowana" and temp_strength == 3:
+                st.warning("⚠️ **Brak możliwości klejenia podłogi laminowanej na masie C20.** Wymagany byłby klej elastyczny, a laminat klei się wyłącznie klejem bezprzesuwnym. Montaż jedynie na pływająco albo po uzbrojeniu podłoża matą flizelinową lub płytą RP (👉 sekcji „🛠️ Dodatkowe czynności przygotowawcze”, punkt 4b lub 4aa).")
+            if is_mass and klej_typ != "elastyczny" and flooring_type != "podłoga laminowana":
                 if temp_strength == 3:
                     st.error("🚨 **WYMAGANA ZMIANA:** Z uwagi na wytrzymałość masy (C20) pod tę okładzinę wymagany jest klej elastyczny! Zmień opcję powyżej na **elastyczny**.")
                 elif temp_strength == 4 and flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"]:
@@ -5152,7 +5201,24 @@ if __name__ == "__main__" and st.runtime.exists():
     local_leveling_use_plasticizer = "NIE"
 
     # Dodatkowe czynności przygotowawcze section
-    with st.expander("🛠️ Dodatkowe czynności przygotowawcze", expanded=False):
+    _sila = st.session_state.get(f"strength_val_slider_{active_id}", 3)
+    _na_masie = (substrate == "masa samorozlewna" or temp_already_levelled == "TAK") and temp_needs_levelling == "NIE"
+    _uzbrojone = st.session_state.get(f"whole_rp_{active_id}", "NIE") == "TAK" or st.session_state.get(f"whole_fl_{active_id}", "NIE") == "TAK"
+    _do_zrobienia = []
+    if _na_masie and not _uzbrojone and _sila in [1, 2]:
+        _do_zrobienia.append("Masa poniżej C20 wymaga uzbrojenia – zaznacz **płytę RP (4aa)** lub **matę flizelinową (4b)**.")
+    if _na_masie and not _uzbrojone and _sila == 3 and flooring_type == "podłoga laminowana":
+        _do_zrobienia.append("Laminatu nie można kleić bezpośrednio na masie C20 – zaznacz **matę flizelinową (4b)** lub **płytę RP (4aa)**, albo przewidź montaż na pływająco.")
+    _pola_w_sekcji = {"needs_lev_radio", "already_lev_radio", "already_lev_moisture", "lvt_lev_thick", "dry_res_thick", "lev_thick_other"}
+    _blad_walidacji = str(st.session_state.get("validation_error_msg") or "")
+    if _pola_w_sekcji & set(st.session_state.get("highlight_fields", set()) or set()):
+        _do_zrobienia.append("Uzupełnij pole zaznaczone na czerwono (wyrównanie podłoża masą).")
+    elif any(t in _blad_walidacji for t in ["Dodatkowe czynności", "Punkt 4", "punkt 4", "4aa", "4b"]):
+        _do_zrobienia.append(_blad_walidacji.replace("⚠️ ", ""))
+    if _do_zrobienia:
+        st.error("👉 **TUTAJ – potrzebne zmiany w sekcji „🛠️ Dodatkowe czynności przygotowawcze” (rozwinięta poniżej):**\n\n" + "\n".join(f"- {t}" for t in _do_zrobienia))
+    _etykieta_sekcji = ":red[**🛠️ Dodatkowe czynności przygotowawcze – ⚠️ WYMAGA UZUPEŁNIENIA**]" if _do_zrobienia else "🛠️ Dodatkowe czynności przygotowawcze"
+    with st.expander(_etykieta_sekcji, expanded=bool(_do_zrobienia)):
         # 1. Local leveling (4.)
         if substrate != "suchy jastrych (knauf, fermacell itp.)":
             st.write("4. Czy wymagane jest miejscowe wyrównanie masą szpachlową?")
@@ -5400,7 +5466,8 @@ if __name__ == "__main__" and st.runtime.exists():
             temp_strength_val = st.session_state.get(f"strength_val_slider_{active_id}", 3)
             is_weak_mass = (substrate == "masa samorozlewna" or already_levelled == "TAK") and temp_strength_val in [1, 2] and needs_levelling == "NIE"
             
-            if (substrate == "masa samorozlewna" or already_levelled == "TAK") and needs_levelling == "NIE" and temp_strength_val >= 3:
+            lam_c20 = flooring_type == "podłoga laminowana" and (substrate == "masa samorozlewna" or already_levelled == "TAK") and needs_levelling == "NIE" and temp_strength_val == 3
+            if (substrate == "masa samorozlewna" or already_levelled == "TAK") and needs_levelling == "NIE" and temp_strength_val >= 3 and not lam_c20:
                 st.info("ℹ️ **Brak konieczności uzbrojenia:** Wytrzymałość masy jest odpowiednia (klasa C20 lub wyższa). Podłoże nie wymaga stosowania płyt odsprzęgających RP ani maty flizelinowej.")
                 whole_rp = "NIE"
                 whole_fleece = "NIE"
@@ -5411,6 +5478,8 @@ if __name__ == "__main__" and st.runtime.exists():
             else:
                 temp_whole_rp_val = st.session_state.get(f"whole_rp_{active_id}", "NIE")
                 temp_whole_fl_val = st.session_state.get(f"whole_fl_{active_id}", "NIE")
+                if lam_c20 and temp_whole_rp_val != "TAK" and temp_whole_fl_val != "TAK":
+                    st.error("🚨 **WYMAGANA AKCJA:** Laminatu nie można kleić bezpośrednio na masie C20. Klejenie jest możliwe po uzbrojeniu podłoża: zaznacz **TAK** przy macie flizelinowej (4b) lub płycie RP (4aa) poniżej. W przeciwnym razie – montaż na pływająco.")
                 if is_weak_mass and temp_whole_rp_val != "TAK" and temp_whole_fl_val != "TAK":
                     st.error("🚨 **WYMAGANA AKCJA:** Podłoże ze słabej/bardzo słabej masy samorozlewnej (poniżej C20) wymaga uzbrojenia. Zaznacz **TAK** przy uzbrojeniu płytą RP (4aa) lub matą flizelinową (4b) poniżej!")
 
@@ -5631,7 +5700,7 @@ if __name__ == "__main__" and st.runtime.exists():
             if masa_class == "C20" and needs_levelling == "NIE":
                 if flooring_type in ["lvt cienkie", "pcv w rolce", "wykładzina dywanowa"]:
                     st.info("ℹ️ Klasa wytrzymałości masy (C20) jest właściwa do zastosowania w użytku mieszkaniowym.")
-                elif flooring_type in ["deska warstwowa", "podłoga laminowana"]:
+                elif flooring_type == "deska warstwowa":
                     st.info("ℹ️ Klasa wytrzymałości masy (C20) pod tę okładzinę wymaga użycia kleju elastycznego.")
 
     # Dynamic check for mass strength requirements
@@ -5664,11 +5733,11 @@ if __name__ == "__main__" and st.runtime.exists():
                 temp_whole_fl = st.session_state.get(f'whole_fl_{active_id}', "NIE")
                 temp_whole_rp = st.session_state.get(f'whole_rp_{active_id}', "NIE")
                 if temp_whole_fl != "TAK" and temp_whole_rp != "TAK":
-                    st.warning("⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (zweryfikuj parametry wytrzymałości w sekcji \"11. Testy mechaniczne i Wytrzymałość\"). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I).")
+                    st.warning("⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (zweryfikuj parametry wytrzymałości w sekcji \"11. Testy mechaniczne i Wytrzymałość\"). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (👉 zaznacz w sekcji „🛠️ Dodatkowe czynności przygotowawcze”: punkt 4aa – płyta RP lub 4b – mata flizelinowa).")
             elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"] and class_val < 30:
                 if klej_typ != "elastyczny":
                     st.warning(f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony.")
-            elif flooring_type in ["deska warstwowa", "podłoga laminowana"] and class_val < 25:
+            elif flooring_type == "deska warstwowa" and class_val < 25:
                 if klej_typ != "elastyczny":
                     st.warning(f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony.")
     if zakres_obszaru == "podział na sekcje":
@@ -5777,7 +5846,7 @@ if __name__ == "__main__" and st.runtime.exists():
 
         if not has_bypass:
             if (substrate == "masa samorozlewna" or temp_already_levelled == "TAK") and temp_needs_levelling == "TAK" and strength_val == 1:
-                masa_error = "⚠️ **Błąd technologiczny:** Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy (Zmień parametry w punkcie 4/4a (Wyrównanie masą) lub sekcji 11 - Testy mechaniczne i Wytrzymałość). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I)."
+                masa_error = "⚠️ **Błąd technologiczny:** Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy (Zmień parametry w punkcie 4/4a (Wyrównanie masą) lub sekcji 11 - Testy mechaniczne i Wytrzymałość). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (👉 zaznacz w sekcji „🛠️ Dodatkowe czynności przygotowawcze”: punkt 4aa – płyta RP lub 4b – mata flizelinowa)."
             
             if not masa_error and (substrate == "masa samorozlewna" or temp_already_levelled == "TAK") and masa_class and temp_needs_levelling == "NIE":
                 if "poniżej" in masa_class.lower() or "ponizej" in masa_class.lower():
@@ -5798,14 +5867,14 @@ if __name__ == "__main__" and st.runtime.exists():
                 )
                 if is_weak_mass_flizelina_case:
                     if temp_whole_fleece != "TAK":
-                        masa_error = "⚠️ **Błąd technologiczny:** Z uwagi na niską wytrzymałość masy samopoziomującej pod wybraną okładzinę, konieczne jest zastosowanie na całości maty flizelinowej WAKOL EM 140. Zaznacz 'TAK' w pytaniu 4b."
+                        masa_error = "⚠️ **Błąd technologiczny:** Z uwagi na niską wytrzymałość masy samopoziomującej pod wybraną okładzinę, konieczne jest zastosowanie na całości maty flizelinowej WAKOL EM 140. 👉 Zaznacz 'TAK' w sekcji „🛠️ Dodatkowe czynności przygotowawcze”, punkt 4b."
                 else:
                     if class_val < 20:
-                        masa_error = "⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (zweryfikuj klasę wytrzymałości podłoża w sekcji 11 - Testy mechaniczne i Wytrzymałość). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I)."
+                        masa_error = "⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (zweryfikuj klasę wytrzymałości podłoża w sekcji 11 - Testy mechaniczne i Wytrzymałość). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (👉 zaznacz w sekcji „🛠️ Dodatkowe czynności przygotowawcze”: punkt 4aa – płyta RP lub 4b – mata flizelinowa)."
                     elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"] and class_val < 30:
                         if klej_typ != "elastyczny":
                             masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony."
-                    elif flooring_type in ["deska warstwowa", "podłoga laminowana"] and class_val < 25:
+                    elif flooring_type == "deska warstwowa" and class_val < 25:
                         if klej_typ != "elastyczny":
                             masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony."
 
@@ -6086,7 +6155,8 @@ if __name__ == "__main__" and st.runtime.exists():
             
             temp_strength = st.session_state.get(f"strength_val_slider_{sub_id}", 3)
             is_self_leveling_mass = (sub_substrate == "masa samorozlewna" or temp_already_levelled == "TAK") and temp_needs_levelling == "NIE"
-            if is_self_leveling_mass and temp_strength >= 3:
+            _lam_c20 = flooring_type == "podłoga laminowana" and temp_strength == 3
+            if is_self_leveling_mass and temp_strength >= 3 and not _lam_c20:
                 whole_fleece = "NIE"
                 whole_rp = "NIE"
                 cork_rubber = "NIE"
@@ -6409,11 +6479,11 @@ if __name__ == "__main__" and st.runtime.exists():
                     if has_bypass:
                         pass
                     elif class_val < 20:
-                        masa_error = "⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (zweryfikuj parametry wytrzymałości w sekcji \"11. Testy mechaniczne i Wytrzymałość\"). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I)."
+                        masa_error = "⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (zweryfikuj parametry wytrzymałości w sekcji \"11. Testy mechaniczne i Wytrzymałość\"). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (👉 zaznacz w sekcji „🛠️ Dodatkowe czynności przygotowawcze”: punkt 4aa – płyta RP lub 4b – mata flizelinowa)."
                     elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"] and class_val < 30:
                         if klej_typ != "elastyczny":
                             masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony."
-                    elif flooring_type in ["deska warstwowa", "podłoga laminowana"] and class_val < 25:
+                    elif flooring_type == "deska warstwowa" and class_val < 25:
                         if klej_typ != "elastyczny":
                             masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony."
                 if masa_error:
@@ -6545,7 +6615,7 @@ if __name__ == "__main__" and st.runtime.exists():
             # Render the combined costing table at the end
             render_combined_potrzebne_materialy(global_materials, include_cost, rep)
             
-            rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, z zachowaniem zasad sztuki budowlanej, obowiązujących norm i instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**PressoMess, CM, rysik, GAN Compact B**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numerem telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+            rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, z zachowaniem zasad sztuki budowlanej, obowiązujących norm i instrukcji.\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numerem telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
             
             # Wyświetlenie na ekranie
             st.markdown(podlinkuj_produkty_wakol(rep.get_markdown()))
@@ -6711,7 +6781,7 @@ ZAMAWIANE MATERIAŁY (PEŁNE OPAKOWANIA):
                 base_filename = f"{safe_adres}_{safe_miejscowosc}_Protokol_{firma}_{safe_klient}_{data_str}"
                 
                 with col_d1:
-                    docx_file = generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, combined_images)
+                    docx_file = cached_generate_docx(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, combined_images)
                     st.download_button(
                         label="📄 Pobierz jako plik Word (.docx)",
                         data=docx_file,
@@ -6720,7 +6790,7 @@ ZAMAWIANE MATERIAŁY (PEŁNE OPAKOWANIA):
                         use_container_width=True
                     )
                 with col_d2:
-                    pdf_file = generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, combined_images)
+                    pdf_file = cached_generate_pdf(rep.get_markdown(), data_badania.strftime('%d.%m.%Y'), autor, combined_images)
                     if pdf_file:
                         st.download_button(
                             label="📕 Pobierz jako plik PDF (.pdf)",
