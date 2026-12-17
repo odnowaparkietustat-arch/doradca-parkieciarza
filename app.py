@@ -25,6 +25,66 @@ except ImportError:
 SHOW_OTHER_BRANDS = False
 
 # ==========================================
+# PILOTAŻ – PRZYCISK "ZGŁOŚ UWAGĘ"
+# ==========================================
+# Uwagi trafiają do Formularza Google (a stamtąd do Arkusza Google).
+# Wklej poniżej "link do wstępnie wypełnionego formularza" (pre-filled link)
+# z Formularza Google – w polu uwagi wpisz w nim słowo TEST.
+FEEDBACK_FORM_PREFILLED_LINK = "https://docs.google.com/forms/d/e/1FAIpQLSf2nrK15zk-AfzGM4BEoyk_se2q8lfCvbM5pqwVTXlFbcKEdg/viewform?usp=pp_url&entry.973342829=TEST"
+
+def _feedback_form_target():
+    """Z linku pre-filled wyciąga adres wysyłki i numer pola (entry.XXXX)."""
+    import urllib.parse
+    link = (FEEDBACK_FORM_PREFILLED_LINK or "").strip()
+    if not link:
+        return None, None
+    parsed = urllib.parse.urlparse(link)
+    entry = next((k for k in urllib.parse.parse_qs(parsed.query) if k.startswith("entry.")), None)
+    url = urllib.parse.urlunparse(parsed._replace(query="")).replace("/viewform", "/formResponse")
+    return url, entry
+
+def render_zglos_uwage():
+    """Proste okienko: tester wpisuje uwagę, aplikacja zapisuje ją w Formularzu Google."""
+    import urllib.parse, urllib.request
+    from datetime import datetime
+    with st.popover("💬 Zgłoś uwagę", use_container_width=True):
+        if st.session_state.pop("fb_wyslano", False):
+            st.success("Dziękujemy! Uwaga została zapisana.")
+        with st.form("form_zglos_uwage", clear_on_submit=True):
+            fb_opis = st.text_area("Twoja uwaga:", placeholder="Napisz, o co chodzi – co działa dobrze, co poprawić...", height=150, key="fb_opis")
+            wyslij = st.form_submit_button("Wyślij", type="primary", use_container_width=True)
+        if wyslij:
+            tresc = (fb_opis or "").strip()
+            if not tresc:
+                st.warning("Wpisz treść uwagi.")
+                return
+            ss = st.session_state
+            info = [f"Autor protokołu: {ss.get('input_autor', '-')}"]
+            for etykieta, klucz in [("Okładzina", "input_flooring_type"), ("Klej", "input_klej_typ")]:
+                if ss.get(klucz):
+                    info.append(f"{etykieta}: {ss.get(klucz)}")
+            try:
+                sub = ss.substrates[ss.active_sub_idx]
+                info.append(f"Podłoże: {ss.get('input_substrate_' + str(sub['id']), sub.get('substrate_type', ''))}")
+            except Exception:
+                pass
+            pelny = f"{tresc}\n\n[{' | '.join(info)}]"
+            url, entry = _feedback_form_target()
+            if not url or not entry:
+                st.error("Zapisywanie uwag nie jest jeszcze skonfigurowane. Skopiuj tekst poniżej i wyślij go opiekunowi aplikacji.")
+                st.code(pelny, language=None)
+                return
+            try:
+                dane = urllib.parse.urlencode({entry: pelny}).encode("utf-8")
+                req = urllib.request.Request(url, data=dane, headers={"User-Agent": "Mozilla/5.0"})
+                urllib.request.urlopen(req, timeout=10)
+                st.session_state["fb_wyslano"] = True
+                st.rerun()
+            except Exception:
+                st.error("Nie udało się zapisać uwagi (brak połączenia?). Skopiuj tekst poniżej i wyślij go opiekunowi aplikacji.")
+                st.code(pelny, language=None)
+
+# ==========================================
 # 1. KONFIGURACJA STRONY I WSPÓLNE FUNKCJE
 # ==========================================
 if st.runtime.exists():
@@ -404,17 +464,64 @@ class ReportBuilder:
     def get_markdown(self):
         return "\n\n".join(self.md_lines)
 
+
+# --- LINKI DO KART TECHNICZNYCH WAKOL (tylko protokół wyświetlany online) ---
+_WAKOL_URL = "https://www.wakol.com/pl/PM/Program-produkcji/"
+WAKOL_KARTY_TECHNICZNE = {
+    "PU 280": "Przygotowanie/WAKOL-PU-280",
+    "PU 235": "Przygotowanie/WAKOL-PU-235",
+    "PS 275": "Przygotowanie/WAKOL-PS-275",
+    "PS 205": "Przygotowanie/WAKOL-PS-205",
+    "D 3004": "Przygotowanie/WAKOL-D-3004",
+    "D 3045": "Przygotowanie/WAKOL-D-3045",
+    "D 3055": "Przygotowanie/WAKOL-D-3055",
+    "D 3080": "Przygotowanie/WAKOL-D-3080",
+    "D 3060": "Wyrownanie-podloza/WAKOL-D-3060",
+    "Z 625": "Wyrownanie-podloza/WAKOL-Z-625",
+    "Z 635": "Wyrownanie-podloza/WAKOL-Z-635",
+    "Z 645": "Wyrownanie-podloza/WAKOL-Z-645",
+    "Z 675": "Wyrownanie-podloza/WAKOL-Z-675",
+    "PU 225": "Klejenie-parkietu-korka/WAKOL-PU-225",
+    "MS 230": "Klejenie-parkietu-korka/WAKOL-MS-230",
+    "MS 260": "Klejenie-parkietu-korka/WAKOL-MS-260",
+    "MS 552": "Klejenie-wykladziny-elastyczne/WAKOL-MS-552",
+    "D 3318": "Klejenie-wykladziny-elastyczne/WAKOL-D-3318",
+    "D 3307": "Klejenie-wykladziny-elastyczne/WAKOL-D-3307",
+    "D 3308": "Klejenie-linoleum-wykladzin-tekstylnych/WAKOL-D-3308",
+    "AR 150": "Podklady-maty-plyty/WAKOL-AR-150",
+    "EM 140": "Podklady-maty-plyty/WAKOL-EM-140",
+    "TS 102": "Podklady-maty-plyty/WAKOL-TS-102",
+    "RP 104": "Podklady-maty-plyty/WAKOL-RP-104",
+    "RP 704": "Podklady-maty-plyty/WAKOL-RP-704",
+}
+
+def podlinkuj_produkty_wakol(md):
+    """Zamienia nazwy produktów WAKOL na linki do ich stron z kartą techniczną.
+    Używane tylko przy wyświetlaniu protokołu w aplikacji – PDF i Word zostają bez zmian."""
+    import re
+    kody = sorted(WAKOL_KARTY_TECHNICZNE, key=len, reverse=True)
+    wzorzec = re.compile(r"(?<!\[)\bWAKOL\s+(" + "|".join(re.escape(k).replace(r"\ ", r"\s*") for k in kody) + r")(?!\d)")
+    def zamien(m):
+        kod = re.sub(r"\s+", " ", m.group(1)).strip()
+        if " " not in kod:
+            kod = re.sub(r"^([A-Z]+)(\d)", r"\1 \2", kod)
+        url = WAKOL_KARTY_TECHNICZNE.get(kod)
+        if not url:
+            return m.group(0)
+        return f"[{m.group(0)}]({_WAKOL_URL}{url})"
+    return wzorzec.sub(zamien, md)
+
 # --- STAŁE TECHNOLOGICZNE (OPISY PRODUKTÓW) ---
-FULL_PS275 = "* Zalecamy aplikację gruntówki wzmacniającej **WAKOL PS 275** w dwóch warstwach – grubym wałkiem sznurkowym, zużycie w sumie **ok. 700 g/m²**. Każda z warstw po **350 g/m²**, aplikowane po sobie w odstępie jednej godziny. Aplikując gruntówkę **WAKOL PS 275** należy zwrócić uwagę, aby dobrze wchłaniała się w podłoże i unikać powstawania kałuż na powierzchni jastrychu. Po nałożeniu drugiej warstwy gruntówki w razie potrzeby wykonać posypkę z piasku kwarcowego. **Po 7 dniach schnięcia** powierzchnię należy **przeszlifować papierem o gradacji 24 – 40** usuwając przyklejony do powierzchni piasek kwarcowy i dokładnie odkurzyć."
-FULL_PU235_1W = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **WAKOL PU 235**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – 4-6 godzin**."
-FULL_PU235_BARRIER = "* Zalecamy wykonanie **bariery przeciwwilgociowej** poprzez dwukrotne zagruntowanie gruntówką wzmacniającą **WAKOL PU 235**. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **ok. 150 g/m²**. **Czas schnięcia – 4-6 godzin**. 2. warstwa zużycie **ok. 100 g/m²**. **Czas schnięcia – 4-6 godzin**. **Czas klejenia 72 godziny od zagruntowania**."
-FULL_PU280_1W = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – jedna godzina**."
-FULL_PU280_BARRIER = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
-FULL_PU280_BARRIER_PLYTA = "* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
+FULL_PS275 = "* Zalecamy aplikację gruntówki wzmacniającej **WAKOL PS 275** w dwóch warstwach – grubym wałkiem sznurkowym, zużycie w sumie **ok. 700 g/m²**. Każda z warstw po **350 g/m²**, aplikowane po sobie w odstępie jednej godziny. Aplikując gruntówkę **WAKOL PS 275**, należy zwrócić uwagę, aby dobrze wchłaniała się w podłoże i unikać powstawania kałuż na powierzchni jastrychu. Po nałożeniu drugiej warstwy gruntówki w razie potrzeby wykonać posypkę z piasku kwarcowego. **Po 7 dniach schnięcia** powierzchnię należy **przeszlifować papierem o gradacji 24–40**, usuwając przyklejony do powierzchni piasek kwarcowy i dokładnie odkurzyć."
+FULL_PU235_1W = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **WAKOL PU 235**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – 4-6 godzin**."
+FULL_PU235_BARRIER = "* Zalecamy wykonanie **bariery przeciwwilgociowej** poprzez dwukrotne zagruntowanie gruntówką wzmacniającą **WAKOL PU 235**. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **ok. 150 g/m²**. **Czas schnięcia – 4-6 godzin**. 2. warstwa: zużycie **ok. 100 g/m²**. **Czas schnięcia – 4-6 godzin**. **Czas klejenia 72 godziny od zagruntowania**."
+FULL_PU280_1W = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – jedna godzina**."
+FULL_PU280_BARRIER = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
+FULL_PU280_BARRIER_PLYTA = "* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **WAKOL PU 280**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
 FULL_D3004 = "* Zagruntować podłoże koncentratem gruntówki dyspersyjnej **WAKOL D 3004**. Proporcje mieszania: 1 część **WAKOL D 3004** + 1 część wody. **Czas schnięcia**: na jastrychach cementowych i betonie po optycznym wyschnięciu **ok. 30 min**. Sposób nanoszenia: wałek do gruntowania microfazer. Zużycie: **ok. 75 g/m²** koncentratu."
-FULL_Z625 = "* Wylać masę wyrównawczą **WAKOL Z 625** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 6,00 – 6,25 litrów wody na 25 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/ mm. Możliwość chodzenia po 2 godzinach. Możliwość klejenia podłóg drewnianych przy warstwie do 5 mm – po 6 godzinach, przy warstwie do 10 mm – po 12 godzinach, przy warstwie 30 mm – po 24 godzinach."
-FULL_Z675 = "* Wylać masę wyrównawczą **WAKOL Z 675** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji ok. 6,0 – 6,5 litrów wody na 25 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/ mm. Możliwość chodzenia po 3 godzinach. Możliwość klejenia okładzin przy warstwie do 2 mm – po 24 godzinach, przy warstwie do 5 mm – po 48 godzinach, przy warstwie do 10 mm – po 72 godzinach."
-FULL_Z635 = "* Wylać masę wyrównawczą **WAKOL Z 635** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji ok. 6,25 litrów wody na 25 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/ mm. Możliwość chodzenia po 2,5 godzinach. Możliwość klejenia podłóg drewnianych przy warstwie do 5 mm – po 24 godzinach, przy warstwie do 10 mm – po 72 godzinach."
+FULL_Z625 = "* Wylać masę wyrównawczą **WAKOL Z 625** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 6,00 – 6,25 litrów wody na 25 kg masy. Mieszać, unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/mm. Możliwość chodzenia po 2 godzinach. Możliwość klejenia podłóg drewnianych przy warstwie do 5 mm – po 6 godzinach, przy warstwie do 10 mm – po 12 godzinach, przy warstwie do 30 mm – po 24 godzinach."
+FULL_Z675 = "* Wylać masę wyrównawczą **WAKOL Z 675** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji ok. 6,0 – 6,5 litrów wody na 25 kg masy. Mieszać, unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/mm. Możliwość chodzenia po 3 godzinach. Możliwość klejenia okładzin przy warstwie do 2 mm – po 24 godzinach, przy warstwie do 5 mm – po 48 godzinach, przy warstwie do 10 mm – po 72 godzinach."
+FULL_Z635 = "* Wylać masę wyrównawczą **WAKOL Z 635** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji ok. 6,25 litrów wody na 25 kg masy. Mieszać, unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/mm. Możliwość chodzenia po 2,5 godzinach. Możliwość klejenia podłóg drewnianych przy warstwie do 5 mm – po 24 godzinach, przy warstwie do 10 mm – po 72 godzinach."
 FULL_D3055 = "* Zalecamy zagruntowanie całej powierzchni jastrychu gruntówką dyspersyjną **WAKOL D 3055** - aplikacja wałkiem **ok. 150 g/m²**. **Czas schnięcia ok. 30 min**."
 FULL_D3080 = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez dwukrotne zagruntowanie powierzchni jastrychu cementowego gruntówką dyspersyjną **WAKOL D 3080**. Aplikować za pomocą wałka, unikając powstawania kałuż. Pierwsza warstwa (rozcieńczona z wodą 1:1): zużycie ok. **60–75 g/m²** koncentratu, czas schnięcia min. **30 minut**. Druga warstwa (nierozcieńczona): zużycie ok. **100–120 g/m²**, czas schnięcia min. **2 godziny**. Wylewanie jastrychu wyrównawczego (masy samopoziomującej) należy przeprowadzić w ciągu 72 godzin od wyschnięcia drugiej warstwy. Bezpośrednie klejenie okładziny do gruntu WAKOL D 3080 jest niedozwolone."
 FULL_D3045 = "* Następnie należy zaaplikować specjalistyczny mostek sczepny za pomocą produktu **WAKOL D 3045**. Aplikować równomiernie za pomocą wałka. Zużycie wynosi **ok. 150 g/m²**. **Czas schnięcia 1 godzina**."
@@ -451,10 +558,10 @@ def render_wspolne_dane_optyczne(dane, rep):
     klaw_m = dane.get('klaw_meters') or 0
     pek_m = dane.get('pek_meters') or 0
     if dane['dilatations_obw_ok'] == "TAK" and dane['cracks_klaw'] == "NIE":
-        dil_txt = " Dylatacje zachowane prawidłowo."
+        dil_txt = " Dylatacje zostały zachowane prawidłowo."
         klaw_txt = ""
     else:
-        dil_txt = " Dylatacje obwodowe zachowane prawidłowo." if dane['dilatations_obw_ok'] == "TAK" else " **Dylatacje obwodowe nie zachowane prawidłowo.**"
+        dil_txt = " Dylatacje obwodowe zostały zachowane prawidłowo." if dane['dilatations_obw_ok'] == "TAK" else " **Dylatacje obwodowe nie zostały zachowane prawidłowo.**"
         klaw_txt = f" **Zaobserwowano {klaw_m} metrów bieżących dylatacji pozornych wymagających zespolenia.**" if dane['cracks_klaw'] == "TAK" else ""
     pek_txt = f" **Stwierdzono obecność pęknięć wymagających zespolenia ({pek_m} mb).**" if dane['cracks_pek'] == "TAK" else ""
     holes_txt = f" **Zlokalizowano ubytki wymagające wypełnienia masą naprawczą{dane['hole_details']}.**" if dane['holes'] == "TAK" else ""
@@ -552,7 +659,7 @@ def render_wspolne_dane_optyczne(dane, rep):
     
     dry_joint_warning_txt = ""
     if dane['substrate'] == "suchy jastrych (knauf, fermacell itp.)" and dane['flooring_type'] in ["lvt cienkie", "pcv w rolce", "wykładzina dywanowa"]:
-        dry_joint_warning_txt = " **Uwaga: Przy montażu cienkich okładzin na suchym jastrychu istnieje ryzyko wystąpienia efektu odznaczania się łączeń pomiędzy elementami. Sugeruje się konieczność wylania masy bądź co najmniej zaszpachlowania łączeń.**"
+        dry_joint_warning_txt = " **Uwaga: Przy montażu cienkich okładzin na suchym jastrychu istnieje ryzyko wystąpienia efektu odznaczania się łączeń pomiędzy elementami. Zaleca się wylanie masy lub co najmniej zaszpachlowanie łączeń.**"
 
     full_opt_report = f"Podłoże pod planowaną okładzinę ({dane['flooring_type']}) stanowi {dane['substrate']}{masa_class_txt}{area_txt}{age_txt}.{dodatkowe_txt}{dodatkowe_czynnosci_txt}{demolition_txt}{heat_txt}{curing_txt}{dil_txt}{klaw_txt}{pek_txt}{holes_txt}{local_level_txt}{level_txt}{whole_fleece_txt}{whole_rp_txt}{local_fleece_txt}{residues_txt}{already_levelled_txt} {vent_txt}{evenness_txt}{dry_joint_warning_txt}"
     rep.write(f"**a) oględziny optyczne:** {full_opt_report}")
@@ -654,9 +761,9 @@ PRODUCTS_WAKOL = {
     'TS 102': {'name': 'WAKOL TS 102 (mata gumowo-korkowa 2 mm)', 'usage': 1000, 'sizes': [30], 'unit': 'm²', 'text': FULL_TS102, 'price': 22.28},
     'D 3060': {'name': 'WAKOL D 3060 (plastyfikator)', 'usage': 1000, 'sizes': [10], 'text': "", 'price': 26.00},
     'D 3080': {'name': 'WAKOL D 3080 (izolacja przeciwwilgociowa)', 'usage': 180, 'sizes': [11], 'text': FULL_D3080, 'price': 85.00},
-    'PU 280 (RP)': {'name': 'WAKOL PU 280 (grunt dla RP)', 'usage': 200, 'sizes': [11, 5], 'text': "* Zalecamy zagruntowanie całej powierzchni podłoża gruntówką wzmacniającą **WAKOL PU 280**. Aplikować wałkiem. Nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie ok. 200 g/m². Czas schnięcia 1 godzina. Czas do montażu – 24 godziny.", 'price': 54.27},
-    'Płyta poliestrowa': {'name': 'WAKOL RP 704 (płyta poliestrowa)', 'usage': 1000, 'sizes': [0.6], 'unit': 'm²', 'text': "* Na tak przygotowane podłoże zalecamy przyklejenie płyty poliestrowej o grubości 4 mm **WAKOL RP 704**. Należy przyklejać klejem 2K PU (**WAKOL PU 225**). Płytę poliestrową po ułożeniu należy docisnąć. Płytę można docinać używając noża trapezowego. Można układać parkiet, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej.", 'price': 22.05},
-    'RP 104': {'name': 'WAKOL RP 104 (płyta odsprzęgająca)', 'usage': 1000, 'sizes': [0.6], 'unit': 'm²', 'text': "* Na tak przygotowane podłoże zalecamy przyklejenie płyty odsprzęgającej o grubości 4 mm **WAKOL RP 104**. Należy przyklejać klejem 2K PU (**WAKOL PU 225**). Płytę po ułożeniu należy docisnąć. Płytę można docinać używając noża trapezowego. Można układać deski, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej.", 'price': 22.05},
+    'PU 280 (RP)': {'name': 'WAKOL PU 280 (grunt dla RP)', 'usage': 200, 'sizes': [11, 5], 'text': "* Zalecamy zagruntowanie całej powierzchni podłoża gruntówką wzmacniającą **WAKOL PU 280**. Aplikować wałkiem. Nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie ok. 200 g/m². Czas schnięcia 1 godzina. Czas do montażu – 24 godziny.", 'price': 54.27},
+    'Płyta poliestrowa': {'name': 'WAKOL RP 704 (płyta poliestrowa)', 'usage': 1000, 'sizes': [0.6], 'unit': 'm²', 'text': "* Na tak przygotowane podłoże zalecamy przyklejenie płyty poliestrowej o grubości 4 mm **WAKOL RP 704**. Należy przyklejać klejem 2K PU (**WAKOL PU 225**). Płytę poliestrową po ułożeniu należy docisnąć. Płytę można docinać, używając noża trapezowego. Można układać parkiet, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej.", 'price': 22.05},
+    'RP 104': {'name': 'WAKOL RP 104 (płyta odsprzęgająca)', 'usage': 1000, 'sizes': [0.6], 'unit': 'm²', 'text': "* Na tak przygotowane podłoże zalecamy przyklejenie płyty odsprzęgającej o grubości 4 mm **WAKOL RP 104**. Należy przyklejać klejem 2K PU (**WAKOL PU 225**). Płytę po ułożeniu należy docisnąć. Płytę można docinać, używając noża trapezowego. Można układać deski, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej.", 'price': 22.05},
     'PS 205': {'name': 'WAKOL PS 205 (żywica lana)', 'sizes': [1], 'unit': 'kpl.', 'text': "", 'price': 48.40},
     'D 3307': {'name': 'WAKOL D 3307 (klej do PCV)', 'usage': 315, 'sizes': [13], 'text': "", 'price': 18.29},
     'D 3308': {'name': 'WAKOL D 3308 (klej do wykładziny)', 'usage': 425, 'sizes': [13], 'text': "", 'price': 38.91},
@@ -665,20 +772,20 @@ PRODUCTS_WAKOL = {
     'RR 201': {'name': 'Uzin RR 201 (mata zbrojąca)', 'usage': 1000, 'sizes': [60], 'unit': 'm²', 'text': '', 'price': 36.59},
 }
 
-_M_ECO_PU1K_1W = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 200 g/m²**. **Czas schnięcia – 2 godziny**."
-_M_ECO_PU1K_BARRIER = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **200 g/m²**. **Czas schnięcia – 2 godziny**. 2. warstwa **150 g/m²** – **czas schnięcia – 2 godziny**. **Czas do klejenia: 72 godziny od zagruntowania**."
-_M_ECO_PU1K_BARRIER_PLYTA = "* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **200 g/m²**. **Czas schnięcia – 2 godziny**. 2. warstwa **150 g/m²** – **czas schnięcia – 2 godziny**. **Czas do klejenia: 72 godziny od zagruntowania**."
-_M_ECO_PU1K_RP = "* Zalecamy zagruntowanie całej powierzchni podłoża gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie ok. 200 g/m². Czas schnięcia 2 godziny. Czas do montażu – 24 godziny."
-_M_PROSFAS = "* Zalecamy aplikację gruntówki wzmacniającej **PROSFAS** wałkiem lub pędzlem. Zużycie **ok. 1,5 kg/m²**. Aplikując **PROSFAS** należy zwrócić uwagę, aby dobrze wchłaniał się w podłoże i unikać powstawania kałuż na powierzchni jastrychu. **Po 7 dniach schnięcia** powierzchnię należy **przeszlifować papierem o gradacji 24 – 40** i dokładnie odkurzyć."
-_M_ECO_PU1K_1W_S = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **ECO PRIM PU 1K**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 200 g/m²**. **Czas schnięcia – 24 godziny**."
-_M_ECO_PU1K_BARRIER_S = "* Zalecamy wykonanie **bariery przeciwwilgociowej** poprzez dwukrotne zagruntowanie gruntówką poliuretanową **ECO PRIM PU 1K**. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **200 g/m²**. **Czas schnięcia – 24 godziny**. 2. warstwa zużycie **150 g/m²**. **Czas schnięcia – 24 godziny**. **Czas klejenia 72 godziny od zagruntowania**."
+_M_ECO_PU1K_1W = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 200 g/m²**. **Czas schnięcia – 2 godziny**."
+_M_ECO_PU1K_BARRIER = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **200 g/m²**. **Czas schnięcia – 2 godziny**. 2. warstwa **150 g/m²** – **czas schnięcia – 2 godziny**. **Czas do klejenia: 72 godziny od zagruntowania**."
+_M_ECO_PU1K_BARRIER_PLYTA = "* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **200 g/m²**. **Czas schnięcia – 2 godziny**. 2. warstwa **150 g/m²** – **czas schnięcia – 2 godziny**. **Czas do klejenia: 72 godziny od zagruntowania**."
+_M_ECO_PU1K_RP = "* Zalecamy zagruntowanie całej powierzchni podłoża gruntówką poliuretanową **ECO PRIM PU 1K TURBO**. Aplikować wałkiem. Nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie ok. 200 g/m². Czas schnięcia 2 godziny. Czas do montażu – 24 godziny."
+_M_PROSFAS = "* Zalecamy aplikację gruntówki wzmacniającej **PROSFAS** wałkiem lub pędzlem. Zużycie **ok. 1,5 kg/m²**. Aplikując **PROSFAS**, należy zwrócić uwagę, aby dobrze wchłaniał się w podłoże i unikać powstawania kałuż na powierzchni jastrychu. **Po 7 dniach schnięcia** powierzchnię należy **przeszlifować papierem o gradacji 24–40** i dokładnie odkurzyć."
+_M_ECO_PU1K_1W_S = "* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **ECO PRIM PU 1K**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 200 g/m²**. **Czas schnięcia – 24 godziny**."
+_M_ECO_PU1K_BARRIER_S = "* Zalecamy wykonanie **bariery przeciwwilgociowej** poprzez dwukrotne zagruntowanie gruntówką poliuretanową **ECO PRIM PU 1K**. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **200 g/m²**. **Czas schnięcia – 24 godziny**. 2. warstwa: zużycie **150 g/m²**. **Czas schnięcia – 24 godziny**. **Czas klejenia 72 godziny od zagruntowania**."
 _M_ECO_GRIP = "* Zalecamy zaaplikowanie mostka sczepnego **ECO PRIM GRIP PLUS**. Aplikować równomiernie wałkiem. Zużycie wynosi **ok. 200 g/m²**. **Czas schnięcia 1 godzina**."
 _M_PRIMER_G_PRO = "* Zagruntować podłoże koncentratem gruntówki dyspersyjnej **MAPEI Primer G Pro**. Proporcje mieszania: 1 część koncentratu + 1 część wody. **Czas schnięcia 1 godzina**. Zużycie rozcieńczonej mikstury ok. 200 g/m², co daje zużycie koncentratu na poziomie **ok. 100 g/m²**."
 _M_ECO_PRIM_T_PLUS = "* Zalecamy zagruntowanie całej powierzchni jastrychu gruntówką dyspersyjną **MAPEI Eco Prim T Plus** - aplikacja wałkiem **ok. 150 g/m²**. **Czas schnięcia ok. 1 godziny**."
-_M_PLANOLIT_115 = "* Wylać masę wyrównawczą **MAPEI Planolit 115** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 5,75 – 6,00 litrów wody na 23 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,6 kg/m²/ mm. Możliwość chodzenia po 3 – 4 godzinach. Możliwość klejenia okładzin przy warstwie do 3 mm – po 24 godzinach, przy większych grubościach czas ten ulega wydłużeniu."
-_M_ULTRAPLAN_RENOVATION = "* Wylać masę wyrównawczą **MAPEI Ultraplan Renovation** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji ok. 4,5 litrów wody na 23 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,6 kg/m²/ mm. Możliwość chodzenia po 4 – 5 godzinach. Możliwość klejenia podłóg przy warstwie do 3 mm – po 24 godzinach, przy warstwie do 10 mm – po 48 godzinach, przy warstwie do 30 mm – po 72 godzinach."
+_M_PLANOLIT_115 = "* Wylać masę wyrównawczą **MAPEI Planolit 115** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 5,75 – 6,00 litrów wody na 23 kg masy. Mieszać, unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,6 kg/m²/mm. Możliwość chodzenia po 3 – 4 godzinach. Możliwość klejenia okładzin przy warstwie do 3 mm – po 24 godzinach, przy większych grubościach czas ten ulega wydłużeniu."
+_M_ULTRAPLAN_RENOVATION = "* Wylać masę wyrównawczą **MAPEI Ultraplan Renovation** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji ok. 4,5 litrów wody na 23 kg masy. Mieszać, unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,6 kg/m²/mm. Możliwość chodzenia po 4 – 5 godzinach. Możliwość klejenia podłóg przy warstwie do 3 mm – po 24 godzinach, przy warstwie do 10 mm – po 48 godzinach, przy warstwie do 30 mm – po 72 godzinach."
 _M_MAPETEX_VLIES = "* Na zagruntowaną i wyschniętą powierzchnię przykleić matę flizelinową **Mapetex Vlies** przy użyciu kleju poliuretanowego (szpachla B11, zużycie: 1250 g/m²). Matę dociskać równomiernie wałkiem do podłoża. Montaż okładziny można rozpocząć w momencie, gdy mata jest stabilnie związana z podkładem."
-_M_ULTRAPLAN_MAXI = "* Wylać masę wyrównawczą **MAPEI Ultraplan Maxi** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 4,75 – 5,00 litrów wody na 25 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,7 kg/m²/ mm. Możliwość chodzenia po 3 godzinach. Możliwość klejenia podłóg drewnianych przy warstwie do 5 mm – po 24 godzinach, przy warstwie do 10 mm – po 48 godzinach, przy warstwie do 30 mm – po 72 godzinach."
+_M_ULTRAPLAN_MAXI = "* Wylać masę wyrównawczą **MAPEI Ultraplan Maxi** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 4,75 – 5,00 litrów wody na 25 kg masy. Mieszać, unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,7 kg/m²/mm. Możliwość chodzenia po 3 godzinach. Możliwość klejenia podłóg drewnianych przy warstwie do 5 mm – po 24 godzinach, przy warstwie do 10 mm – po 48 godzinach, przy warstwie do 30 mm – po 72 godzinach."
 
 PRODUCTS_MAPEI = {
     k: dict(v, name=v['name'].replace('WAKOL', 'Mapei'), text='', price=0.0)
@@ -714,23 +821,23 @@ PRODUCTS_MAPEI.update({
     'PS 205':                {'name': 'Mapei Epo Grip (żywica lana)',            'sizes': [10, 2], 'unit': 'kg', 'text': "",                               'price': 77.24},
     'AR 150':                {'name': 'Mapei MAPETHERM NET 150 (siatka zbrojeniowa)', 'usage': 1000, 'sizes': [50],    'text': "",                         'price': 3.55},
     'EM 140':                {'name': 'WAKOL EM 140 (mata flizelinowa)', 'usage': 1000, 'sizes': [50], 'unit': 'm²', 'text': FULL_EM140, 'price': 17.67},
-    'RP 104':                {'name': 'Mapei RP 104 (płyta odsprzęgająca)',          'usage': 1000, 'sizes': [0.6], 'unit': 'm²', 'text': "* Na tak przygotowane podłoże zalecamy przyklejenie płyty odsprzęgającej **Mapei RP 104**. Należy przyklejać klejem 2K PU (**Mapei Ultrabond ECO P909 2K (klej)**). Płytę po ułożeniu należy docisnąć. Płytę można docinać używając noża trapezowego. Można układać deski, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej.", 'price': 22.05},
+    'RP 104':                {'name': 'Mapei RP 104 (płyta odsprzęgająca)',          'usage': 1000, 'sizes': [0.6], 'unit': 'm²', 'text': "* Na tak przygotowane podłoże zalecamy przyklejenie płyty odsprzęgającej **Mapei RP 104**. Należy przyklejać klejem 2K PU (**Mapei Ultrabond ECO P909 2K (klej)**). Płytę po ułożeniu należy docisnąć. Płytę można docinać, używając noża trapezowego. Można układać deski, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej.", 'price': 22.05},
 })
 _U_MULTIMOL = "* Na zagruntowaną i wyschniętą powierzchnię przykleić matę flizelinową **Uzin Multimol** przy użyciu kleju poliuretanowego (szpachla B11, zużycie: 1250 g/m²). Matę dociskać równomiernie wałkiem do podłoża. Montaż okładziny można rozpocząć w momencie, gdy mata jest stabilnie związana z podkładem."
 _U_PE280 = "* Zaaplikować mostek sczepny **Uzin PE 280** równomiernie za pomocą wałka. Zużycie wynosi **ok. 150 g/m²**. **Czas schnięcia 45 minut.**"
 _U_PE350 = "* Zagruntować podłoże gruntówką dyspersyjną **Uzin PE 350** - aplikacja wałkiem **ok. 150 g/m²**. **Czas schnięcia: 30–60 minut.**"
-_U_NC170 = "* Wylać masę wyrównawczą **Uzin NC 170 LevelStar** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji ok. 6,5 litrów wody na 25 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/ mm. Możliwość chodzenia po 1,5 – 2 godzinach. Możliwość klejenia podłóg drewnianych przy warstwie do 5 mm – po 15 godzinach, przy warstwie do 10 mm – po 24 godzinach, przy warstwie do 20 mm – po 72 godzinach."
-_U_NC150 = "* Wylać masę wyrównawczą **Uzin NC 150** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 6,00 – 6,50 litrów wody na 25 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/ mm. Możliwość chodzenia po 2 – 3 godzinach. Możliwość klejenia podłóg przy warstwie do 3 mm – po 24 godzinach, przy warstwie do 5 mm – po 48 godzinach, przy warstwie do 10 mm – po 72 godzinach."
-_U_NC146 = "* Wylać masę wyrównawczą **Uzin NC 146** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 5,75 – 6,25 litrów wody na 25 kg masy. Mieszać unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/ mm. Możliwość chodzenia po 3 – 5 godzinach. Możliwość klejenia okładzin przy warstwie do 3 mm – po 24 godzinach, przy warstwie do 5 mm – po 48 godzinach, przy warstwie do 8 mm – po 72 godzinach."
-_U_PE460 ="* Zalecamy aplikację gruntówki wzmacniającej **Uzin PE 460** w dwóch warstwach – grubym wałkiem sznurkowym, zużycie w sumie **ok. 600 g/m²**. Każda z warstw po **300 g/m²**, aplikowane po sobie w odstępie jednej godziny. Aplikując gruntówkę **Uzin PE 460** należy zwrócić uwagę, aby dobrze wchłaniała się w podłoże i unikać powstawania kałuż na powierzchni jastrychu. Po nałożeniu drugiej warstwy gruntówki w razie potrzeby wykonać posypkę z piasku kwarcowego. **Po 5 dniach schnięcia** powierzchnię należy **przeszlifować papierem o gradacji 24 – 40** usuwając przyklejony do powierzchni piasek kwarcowy i dokładnie odkurzyć."
+_U_NC170 = "* Wylać masę wyrównawczą **Uzin NC 170 LevelStar** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji ok. 6,5 litrów wody na 25 kg masy. Mieszać, unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/mm. Możliwość chodzenia po 1,5 – 2 godzinach. Możliwość klejenia podłóg drewnianych przy warstwie do 5 mm – po 15 godzinach, przy warstwie do 10 mm – po 24 godzinach, przy warstwie do 20 mm – po 72 godzinach."
+_U_NC150 = "* Wylać masę wyrównawczą **Uzin NC 150** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 6,00 – 6,50 litrów wody na 25 kg masy. Mieszać, unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/mm. Możliwość chodzenia po 2 – 3 godzinach. Możliwość klejenia podłóg przy warstwie do 3 mm – po 24 godzinach, przy warstwie do 5 mm – po 48 godzinach, przy warstwie do 10 mm – po 72 godzinach."
+_U_NC146 = "* Wylać masę wyrównawczą **Uzin NC 146** - wymieszać ją w czystym naczyniu z zimną wodą w proporcji 5,75 – 6,25 litrów wody na 25 kg masy. Mieszać, unikając tworzenia się grudek. Prędkość obrotowa mieszadła może wynosić max. 600 obrotów na minutę. Wymieszaną masę nanosić w żądanej grubości na podłoże przy pomocy szpachli, łaty lub rakli. Przed pracą należy zwrócić uwagę na obecność wypełnień fug przy ścianach.\nZużycie ok. 1,5 kg/m²/mm. Możliwość chodzenia po 3 – 5 godzinach. Możliwość klejenia okładzin przy warstwie do 3 mm – po 24 godzinach, przy warstwie do 5 mm – po 48 godzinach, przy warstwie do 8 mm – po 72 godzinach."
+_U_PE460 ="* Zalecamy aplikację gruntówki wzmacniającej **Uzin PE 460** w dwóch warstwach – grubym wałkiem sznurkowym, zużycie w sumie **ok. 600 g/m²**. Każda z warstw po **300 g/m²**, aplikowane po sobie w odstępie jednej godziny. Aplikując gruntówkę **Uzin PE 460**, należy zwrócić uwagę, aby dobrze wchłaniała się w podłoże i unikać powstawania kałuż na powierzchni jastrychu. Po nałożeniu drugiej warstwy gruntówki w razie potrzeby wykonać posypkę z piasku kwarcowego. **Po 5 dniach schnięcia** powierzchnię należy **przeszlifować papierem o gradacji 24–40**, usuwając przyklejony do powierzchni piasek kwarcowy i dokładnie odkurzyć."
 _U_PE390 ="* Zalecamy zagruntowanie całej powierzchni jastrychu gruntówką dyspersyjną **Uzin PE 390** - aplikacja wałkiem **ok. 150 g/m²**. **Czas schnięcia ok. 60 minut**."
-_U_PE412_1W ="* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **Uzin PE 412**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – 12 godzin**."
-_U_PE412_BARRIER = "* Zalecamy wykonanie **bariery przeciwwilgociowej** poprzez dwukrotne zagruntowanie gruntówką poliuretanową **Uzin PE 412**. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **ok. 150 g/m²**. **Czas schnięcia – 12 godzin**. 2. warstwa zużycie **ok. 100 g/m²**. **Czas schnięcia – 12 godzin**. **Czas klejenia 72 godziny od zagruntowania**."
-_U_PE414_1W ="* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – jedna godzina**."
-_U_PE414_BARRIER = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
-_U_PE414_BARRIER_PLYTA = "* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
-_U_PE414_RP = "* Zalecamy zagruntowanie całej powierzchni podłoża gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Nie zostawiać kałuż tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie ok. 200 g/m². Czas schnięcia 1 godzina. Czas do montażu – 24 godziny."
-_U_PLYTA_RP = "* Na tak przygotowane podłoże zalecamy przyklejenie płyty poliestrowej o grubości 4 mm **Uzin Multimol Top 4**. Należy przyklejać klejem 2K PU (**Uzin MK 90**). Płytę poliestrową po ułożeniu należy docisnąć. Płytę można docinać używając noża trapezowego. Można układać parkiet, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej."
+_U_PE412_1W ="* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **Uzin PE 412**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – 12 godzin**."
+_U_PE412_BARRIER = "* Zalecamy wykonanie **bariery przeciwwilgociowej** poprzez dwukrotne zagruntowanie gruntówką poliuretanową **Uzin PE 412**. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **ok. 150 g/m²**. **Czas schnięcia – 12 godzin**. 2. warstwa: zużycie **ok. 100 g/m²**. **Czas schnięcia – 12 godzin**. **Czas klejenia 72 godziny od zagruntowania**."
+_U_PE414_1W ="* Zalecamy wykonanie gruntowania wzmacniającego poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie **ok. 150 g/m²**. **Czas schnięcia – jedna godzina**."
+_U_PE414_BARRIER = "* Z uwagi na podwyższoną wilgotność zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni jastrychu gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
+_U_PE414_BARRIER_PLYTA = "* Z uwagi na funkcję i grubość płyty fundamentowej zalecamy stworzenie **bariery przeciwwilgociowej** poprzez zagruntowanie powierzchni podłoża gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Podczas aplikacji nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. 1. warstwa nałożona wałkiem **150 g/m²**. **Czas schnięcia – jedna godzina**. 2. warstwa **100 g/m²** - **czas schnięcia – jedna godzina**. **Czas do klejenia: 72 godziny od zagruntowania**."
+_U_PE414_RP = "* Zalecamy zagruntowanie całej powierzchni podłoża gruntówką poliuretanową **Uzin PE 414 BiTurbo**. Aplikować wałkiem. Nie zostawiać kałuż, tj. zbierać nadmiar niewchłoniętej gruntówki. Zużycie ok. 200 g/m². Czas schnięcia 1 godzina. Czas do montażu – 24 godziny."
+_U_PLYTA_RP = "* Na tak przygotowane podłoże zalecamy przyklejenie płyty poliestrowej o grubości 4 mm **Uzin Multimol Top 4**. Należy przyklejać klejem 2K PU (**Uzin MK 90**). Płytę poliestrową po ułożeniu należy docisnąć. Płytę można docinać, używając noża trapezowego. Można układać parkiet, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej."
 
 PRODUCTS_UZIN = {
     k: dict(v, name=v['name'].replace('WAKOL', 'Uzin'), text='', price=0.0)
@@ -767,7 +874,7 @@ PRODUCTS_UZIN.update({
     'Płyta poliestrowa':              {'name': 'Uzin Multimol Top 4 (płyta poliestrowa)',  'usage': 1000,       'sizes': [0.6], 'unit': 'm²', 'text': _U_PLYTA_RP, 'price': 82.93},
     'AR 150':                {'name': 'Uzin RM (siatka zbrojeniowa)',                 'usage': 1000,       'sizes': [50], 'text': "", 'price': 12.20},
     'EM 140':                {'name': 'WAKOL EM 140 (mata flizelinowa)', 'usage': 1000, 'sizes': [50], 'unit': 'm²', 'text': FULL_EM140, 'price': 17.67},
-    'RP 104':                {'name': 'Uzin Multimol Top 4 (płyta odsprzęgająca)',  'usage': 1000,       'sizes': [0.6], 'unit': 'm²', 'text': "* Na tak przygotowane podłoże zalecamy przyklejenie płyty odsprzęgającej **Uzin Multimol Top 4**. Należy przyklejać klejem 2K PU (**Uzin MK 90 (klej)**). Płytę po ułożeniu należy docisnąć. Płytę można docinać używając noża trapezowego. Można układać deski, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej.", 'price': 82.93},
+    'RP 104':                {'name': 'Uzin Multimol Top 4 (płyta odsprzęgająca)',  'usage': 1000,       'sizes': [0.6], 'unit': 'm²', 'text': "* Na tak przygotowane podłoże zalecamy przyklejenie płyty odsprzęgającej **Uzin Multimol Top 4**. Należy przyklejać klejem 2K PU (**Uzin MK 90 (klej)**). Płytę po ułożeniu należy docisnąć. Płytę można docinać, używając noża trapezowego. Można układać deski, jeśli tylko klejona płyta nie przesuwa się w trakcie chodzenia po niej.", 'price': 82.93},
     'KR 417':                {'name': 'Uzin KR 417 (żywica do zalewania rur)',     'usage': 2000,       'sizes': [8],  'unit': 'kg', 'text': '', 'price': 71.00},
     'RR 201':                {'name': 'Uzin RR 201 (mata zbrojąca)',               'usage': 1000,       'sizes': [60], 'unit': 'm²', 'text': '', 'price': 36.59},
 })
@@ -952,16 +1059,6 @@ def _fmt_pkg(needed, pkg_size, unit):
         buy_word = "opakowań"
     return f"{real_str} ({buy_p} {buy_word} po {pkg_size} {unit})"
 
-def _kosztorys_line_v1(m):
-    unit = m.get('unit', 'kg')
-    pkg_size = m.get('pkg_size', 1)
-    price = m.get('price_per_unit', 0)
-    kg = m['kg']
-    cost = kg * price
-    real_p = kg / pkg_size if pkg_size else kg
-    real_str = str(int(real_p)) if real_p == int(real_p) else f"{real_p:.1f}".replace('.', ',')
-    return f"- {m['name']}: {kg} {unit} ({real_str} opak. po {pkg_size} {unit}) x {price:.2f} PLN = **{cost:.2f} PLN**", cost
-
 def _kosztorys_line_v2(m):
     unit = m.get('unit', 'kg')
     price = m.get('price_per_unit', 0)
@@ -975,23 +1072,7 @@ def render_potrzebne_materialy(dane, rep):
     if not dane.get('materials'): return
     if not dane.get('include_cost', False): return
 
-    rep.write("\n**Wariant 1: Kosztorys materiałowy – rzeczywiste zużycie (Netto)**")
-    total1 = 0.0
-    for m in dane['materials']:
-        if m.get('price_per_unit', 0) > 0:
-            line, cost = _kosztorys_line_v1(m)
-            rep.write(line)
-            total1 += cost
-        else:
-            unit = m.get('unit', 'kg')
-            pkg_size = m.get('pkg_size', 1)
-            kg = m['kg']
-            real_p = kg / pkg_size if pkg_size else kg
-            real_str = str(int(real_p)) if real_p == int(real_p) else f"{real_p:.1f}".replace('.', ',')
-            rep.write(f"- {m['name']}: {kg:.2f} {unit} ({real_str} opak. po {pkg_size} {unit}) — cena do ustalenia")
-    rep.write(f"**RAZEM NETTO (Wariant 1): {total1:.2f} PLN**")
-
-    rep.write("\n**Wariant 2: Kosztorys materiałowy – pełne opakowania (Netto)**")
+    rep.write("\n**Kosztorys materiałowy – pełne opakowania (Netto)**")
     total2 = 0.0
     for m in dane['materials']:
         if m.get('price_per_unit', 0) > 0:
@@ -1002,7 +1083,7 @@ def render_potrzebne_materialy(dane, rep):
             unit = m.get('unit', 'kg')
             combo = m.get('combo', f"{m['bought_qty']} {unit}")
             rep.write(f"- {m['name']}: {combo} — cena do ustalenia")
-    rep.write(f"**RAZEM NETTO (Wariant 2): {total2:.2f} PLN**")
+    rep.write(f"**RAZEM NETTO: {total2:.2f} PLN**")
 
 def render_calosc_rp(dane, rep):
     is_dry_szpachl = (dane.get('substrate') == "suchy jastrych (knauf, fermacell itp.)" and dane.get('szpachlowanie_laczen') == "TAK")
@@ -1129,7 +1210,7 @@ def under_mass_error_lines(substrate, action):
         return ["Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci podłoża pod masą. Konieczność odczekania do wyschnięcia podłoża pod masą do normatywnego poziomu wilgoci."]
     lines = ["Brak możliwości montażu okładziny z uwagi na nienormatywny poziom wilgoci pod masą, konieczność usunięcia masy i doprowadzenia do normatywnego poziomu wilgoci."]
     if substrate != "jastrych anhydrytowy":
-        lines.append("Bądź, jeśli to możliwe, po usunięciu masy, wykonanie bariery przeciwwilgociowej.")
+        lines.append("Ewentualnie, jeśli to możliwe: usunięcie masy i wykonanie bariery przeciwwilgociowej.")
     return lines
 
 def render_under_mass_ui(substrate, active_id):
@@ -1217,8 +1298,8 @@ def render_demolition_protocol(nazwa_klienta, miejscowosc, adres, autor, data_ba
     rep.write(f"Dotyczy: Protokół z oględzin inwestycji w obiekcie:\nAdres: {adres}, {miejscowosc}\nDla: {nazwa_klienta}\n\nSzanowni Państwo,\n\nW dniu {data_badania.strftime('%d.%m.%Y')} dokonano wstępnych oględzin podłoża przed przyklejeniem okładziny ({flooring_type}).\n\n")
     rep.markdown("#### **I. Oględziny i badania**")
     render_demolition_stop(flooring_type, substrate, kind, rep)
-    rep.write("\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
-    st.markdown(rep.get_markdown())
+    rep.write("\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numerem telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+    st.markdown(podlinkuj_produkty_wakol(rep.get_markdown()))
     st.divider()
     if EXPORTS_READY:
         safe_adres = adres.replace(' ', '_').replace('/', '_').replace('.', '')
@@ -1368,7 +1449,7 @@ def render_wspolne_zalecenia_podloze(dane, rep):
 
     rep.write("**a) przygotowanie podłoża:**")
     if dane.get('substrate') == "płyta fundamentowa" and dane.get('emissions_test') == "nie badano":
-        rep.write("* Doprowadzenie do normatywnego poziomu wilgoci (badane metodą KRL).")
+        rep.write("* Doprowadzenie do normatywnego poziomu wilgoci (weryfikacja badaniem KRL).")
     elif dane.get('already_levelled') == "TAK" and dane.get('moisture') == "ponadnormatywnie wilgotne":
         rep.write("* Doprowadzenie do normatywnego poziomu wilgoci w masie poprzez zapewnienie odpowiednich warunków do schnięcia.")
     if dane.get('requires_demolition'):
@@ -1480,7 +1561,7 @@ def render_wspolne_zalecenia_podloze(dane, rep):
         else:
             write_and_track(dane, rep, 'PU 280 (1W)')
     if dane.get('substrate') == "płyta fundamentowa" and dane.get('emissions_test') == "nie badano":
-        rep.write("Po doprowadzeniu do normatywnego poziomu wilgoci (badane za pomocą metody KRL) zalecamy:")
+        rep.write("Po doprowadzeniu do normatywnego poziomu wilgoci (weryfikacja badaniem KRL) zalecamy:")
     elif dane.get('already_levelled') == "TAK" and dane.get('moisture') == "ponadnormatywnie wilgotne":
         rep.write("Po doprowadzeniu do normatywnego poziomu wilgoci masy zalecamy:")
     elif dane['curing_not_done']:
@@ -1983,7 +2064,7 @@ def generate_report_deska_warstwowa(dane, rep):
             tytul = "Podłoga laminowana"
         rep.markdown(f"#### **II. Zalecenia techniczne ({tytul})**")
         rep.write("⚠️ **Kardynalny błąd technologiczny: Brak możliwości wylania masy samopoziomującej**")
-        rep.write("* Brak możliwości wylania masy na tę bardzo słabą masę. Konieczność jej usunięcia (zerwania) przed wylaniem nowej masy.")
+        rep.write("* Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy.")
         return
 
     if (dane.get('substrate') == 'masa samorozlewna' or dane.get('already_levelled') == 'TAK') and dane.get('strength_val') == 2 and dane.get('needs_levelling') == 'TAK':
@@ -2013,9 +2094,9 @@ def generate_report_deska_warstwowa(dane, rep):
         nazwa_okladziny, tytul_sekcji = "podłogę laminowaną", "Podłoga laminowana"
     
     if dane['substrate'] == "jastrych cementowy":
-        rep.write(f"**Aby bezpiecznie kleić {nazwa_okladziny} na jastrychu cementowym, jego wytrzymałość na ścinanie musi wynosić między 1,5 a 2,0 N/mm² a wilgotność nie może przekraczać 1,8% CM. (z ogrzewaniem podłogowym max. 1,5% CM).**")
+        rep.write(f"**Aby bezpiecznie kleić {nazwa_okladziny} na jastrychu cementowym, jego wytrzymałość na ścinanie musi wynosić między 1,5 a 2,0 N/mm², a wilgotność nie może przekraczać 1,8% CM (z ogrzewaniem podłogowym – maks. 1,5% CM).**")
     elif dane['substrate'] == "jastrych anhydrytowy":
-        rep.write(f"**Aby bezpiecznie kleić {nazwa_okladziny} na jastrychu anhydrytowym zgodnie z wytycznymi ITB, jego wytrzymałość na ścinanie musi wynosić 2,0 N/mm² a wilgotność nie może przekraczać 0,5% CM. (z ogrzewaniem podłogowym max. 0,3% CM).**")
+        rep.write(f"**Aby bezpiecznie kleić {nazwa_okladziny} na jastrychu anhydrytowym zgodnie z wytycznymi ITB, jego wytrzymałość na ścinanie musi wynosić 2,0 N/mm², a wilgotność nie może przekraczać 0,5% CM (z ogrzewaniem podłogowym – maks. 0,3% CM).**")
     
     rep.markdown(f"#### **II. Zalecenia techniczne ({tytul_sekcji})**")
     
@@ -2131,7 +2212,7 @@ def generate_report_deska_lita(dane, rep):
             tytul = "Podłoga laminowana"
         rep.markdown(f"#### **II. Zalecenia techniczne ({tytul})**")
         rep.write("⚠️ **Kardynalny błąd technologiczny: Brak możliwości wylania masy samopoziomującej**")
-        rep.write("* Brak możliwości wylania masy na tę bardzo słabą masę. Konieczność jej usunięcia (zerwania) przed wylaniem nowej masy.")
+        rep.write("* Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy.")
         return
 
     if (dane.get('substrate') == 'masa samorozlewna' or dane.get('already_levelled') == 'TAK') and dane.get('strength_val') == 2 and dane.get('needs_levelling') == 'TAK':
@@ -2143,9 +2224,9 @@ def generate_report_deska_lita(dane, rep):
 
     render_wspolne_dane_optyczne(dane, rep)
     if dane['substrate'] == "jastrych cementowy":
-        rep.write("**Aby bezpiecznie kleić podłogę drewnianą na jastrychu cementowym, jego wytrzymałość na ścinanie musi wynosić między 1,5 a 2,0 N/mm² a wilgotność nie może przekraczać 1,8% CM. (z ogrzewaniem podłogowym max. 1,5% CM).**")
+        rep.write("**Aby bezpiecznie kleić podłogę drewnianą na jastrychu cementowym, jego wytrzymałość na ścinanie musi wynosić między 1,5 a 2,0 N/mm², a wilgotność nie może przekraczać 1,8% CM (z ogrzewaniem podłogowym – maks. 1,5% CM).**")
     elif dane['substrate'] == "jastrych anhydrytowy":
-        rep.write("**Aby bezpiecznie kleić podłogę drewnianą na jastrychu anhydrytowym zgodnie z wytycznymi ITB, jego wytrzymałość na ścinanie musi wynosić 2,0 N/mm² a wilgotność nie może przekraczać 0,5% CM. (z ogrzewaniem podłogowym max. 0,3% CM).**")
+        rep.write("**Aby bezpiecznie kleić podłogę drewnianą na jastrychu anhydrytowym zgodnie z wytycznymi ITB, jego wytrzymałość na ścinanie musi wynosić 2,0 N/mm², a wilgotność nie może przekraczać 0,5% CM (z ogrzewaniem podłogowym – maks. 0,3% CM).**")
     rep.markdown("#### **II. Zalecenia techniczne (Deska Lita)**")
     render_wspolne_zalecenia_podloze(dane, rep)
     used_d3004 = render_chemia_deska_lita(dane, rep)
@@ -2244,7 +2325,7 @@ def generate_report_lvt_cienkie(dane, rep):
             tytul = "Podłoga laminowana"
         rep.markdown(f"#### **II. Zalecenia techniczne ({tytul})**")
         rep.write("⚠️ **Kardynalny błąd technologiczny: Brak możliwości wylania masy samopoziomującej**")
-        rep.write("* Brak możliwości wylania masy na tę bardzo słabą masę. Konieczność jej usunięcia (zerwania) przed wylaniem nowej masy.")
+        rep.write("* Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy.")
         return
 
     if (dane.get('substrate') == 'masa samorozlewna' or dane.get('already_levelled') == 'TAK') and dane.get('strength_val') == 2 and dane.get('needs_levelling') == 'TAK':
@@ -2441,7 +2522,7 @@ def generate_report_lvt_grube(dane, rep):
             tytul = "Podłoga laminowana"
         rep.markdown(f"#### **II. Zalecenia techniczne ({tytul})**")
         rep.write("⚠️ **Kardynalny błąd technologiczny: Brak możliwości wylania masy samopoziomującej**")
-        rep.write("* Brak możliwości wylania masy na tę bardzo słabą masę. Konieczność jej usunięcia (zerwania) przed wylaniem nowej masy.")
+        rep.write("* Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy.")
         return
 
     if (dane.get('substrate') == 'masa samorozlewna' or dane.get('already_levelled') == 'TAK') and dane.get('strength_val') == 2 and dane.get('needs_levelling') == 'TAK':
@@ -2540,7 +2621,7 @@ def generate_report_pcv_w_rolce(dane, rep):
             tytul = "Podłoga laminowana"
         rep.markdown(f"#### **II. Zalecenia techniczne ({tytul})**")
         rep.write("⚠️ **Kardynalny błąd technologiczny: Brak możliwości wylania masy samopoziomującej**")
-        rep.write("* Brak możliwości wylania masy na tę bardzo słabą masę. Konieczność jej usunięcia (zerwania) przed wylaniem nowej masy.")
+        rep.write("* Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy.")
         return
 
     if (dane.get('substrate') == 'masa samorozlewna' or dane.get('already_levelled') == 'TAK') and dane.get('strength_val') == 2 and dane.get('needs_levelling') == 'TAK':
@@ -2648,7 +2729,7 @@ def generate_report_wykladzina_dywanowa(dane, rep):
             tytul = "Podłoga laminowana"
         rep.markdown(f"#### **II. Zalecenia techniczne ({tytul})**")
         rep.write("⚠️ **Kardynalny błąd technologiczny: Brak możliwości wylania masy samopoziomującej**")
-        rep.write("* Brak możliwości wylania masy na tę bardzo słabą masę. Konieczność jej usunięcia (zerwania) przed wylaniem nowej masy.")
+        rep.write("* Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy.")
         return
 
     if (dane.get('substrate') == 'masa samorozlewna' or dane.get('already_levelled') == 'TAK') and dane.get('strength_val') == 2 and dane.get('needs_levelling') == 'TAK':
@@ -3270,7 +3351,7 @@ def render_wersja_pro(nazwa_klienta, miejscowosc, adres, autor, data_badania):
                 thick = st.number_input("Grubość warstwy (mm)", min_value=0.0, value=5.0, step=1.0, key=f"pro_thick_{i}")
                 total_qty = area_factor * thick * prod['usage_per_mm']
             elif unit == "kpl.":
-                total_qty = st.number_input("Ilość (kpl.)", min_value=0.0, value=1.0, step=1.0, key=f"pro_qty_{i}")
+                total_qty = st.number_input("Liczba kompletów", min_value=0.0, value=1.0, step=1.0, key=f"pro_qty_{i}")
             elif unit == "kg":
                 default_usage_g = prod.get('usage', 0.0)
                 if default_usage_g < 10.0:
@@ -3341,9 +3422,9 @@ def render_wersja_pro(nazwa_klienta, miejscowosc, adres, autor, data_badania):
         rep.write("\n---\n")
         render_potrzebne_materialy(dane_pro, rep)
         
-        rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, przestrzegając reguł rzemiosła i obowiązujących norm oraz instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**Pressomess, CM, Rysik, GAN Compact B.**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+        rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, z zachowaniem zasad sztuki budowlanej, obowiązujących norm i instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**PressoMess, CM, rysik, GAN Compact B**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numerem telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
         
-        st.markdown(rep.get_markdown())
+        st.markdown(podlinkuj_produkty_wakol(rep.get_markdown()))
 
         st.divider()
         if EXPORTS_READY:
@@ -3533,7 +3614,7 @@ def render_szybki_asystent(nazwa_klienta, miejscowosc, adres, autor, data_badani
         elif wiz_flooring == "lvt grube z twardym rdzeniem":
             generate_report_lvt_grube(dane_wiz, rep)
 
-        st.markdown(rep.get_markdown())
+        st.markdown(podlinkuj_produkty_wakol(rep.get_markdown()))
         
         # --- KONFIGURATOR ZAMÓWIENIA MATERIAŁÓW DLA WERSJI PRO ---
         st.divider()
@@ -4361,6 +4442,7 @@ if __name__ == "__main__" and st.runtime.exists():
         st.title("🛠️ WAKOL Doradca Technologiczny")
         st.caption("Dobór technologii przygotowania podłoża i klejenia okładzin WAKOL • protokół oględzin • kosztorys materiałowy. Zalecenia mają charakter informacyjny – Loba-Wakol Polska nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol.")
     with col_reset:
+        render_zglos_uwage()
         if st.button("🔄 Wyczyść formularz", use_container_width=True):
             st.session_state.clear()
             st.query_params.clear()
@@ -4386,7 +4468,7 @@ if __name__ == "__main__" and st.runtime.exists():
             st.session_state["input_firma"] = "Wakol"
             st.session_state["input_flooring_type"] = "deska warstwowa"
             st.session_state["input_klej_typ"] = "bezprzesuwny"
-            st.session_state["input_lvt_bottom_type"] = "Winyl z zintegrowanym spodem korkowym"
+            st.session_state["input_lvt_bottom_type"] = "Winyl ze zintegrowanym spodem korkowym"
             st.session_state["input_parkiet_pattern"] = "na dziko (okrętowy / dziki)"
             st.session_state["input_zakres_obszaru"] = "cała inwestycja"
             
@@ -4571,7 +4653,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 elif temp_strength == 4 and flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"]:
                     st.error("🚨 **WYMAGANA ZMIANA:** Z uwagi na wytrzymałość masy (C25) pod tę okładzinę wymagany jest klej elastyczny! Zmień opcję powyżej na **elastyczny**.")
     if flooring_type == "lvt grube z twardym rdzeniem":
-        lvt_bottom_type = st.radio("Rodzaj spodu LVT:", ["Winyl z zintegrowanym spodem korkowym", "Winyl na homogenicznym spodzie", "Winyl na piankowym spodzie"], horizontal=True, key="input_lvt_bottom_type")
+        lvt_bottom_type = st.radio("Rodzaj spodu LVT:", ["Winyl ze zintegrowanym spodem korkowym", "Winyl na homogenicznym spodzie", "Winyl na piankowym spodzie"], horizontal=True, key="input_lvt_bottom_type")
         if lvt_bottom_type == "Winyl na piankowym spodzie":
             st.warning("⚠️ **Brak możliwości klejenia tego typu okładziny; montaż jedynie na pływająco.**")
 
@@ -4778,7 +4860,7 @@ if __name__ == "__main__" and st.runtime.exists():
 
     st.session_state.pop("demolition_generated", None)
     area_m2 = st.number_input("Powierzchnia inwestycji (m²):", min_value=0.0, step=1.0, format="%.1f", value=st.session_state.get(f"input_area_m2_{active_id}"), key=f"input_area_m2_{active_id}")
-    substrate_age_val = st.number_input("Wiek podłoża (podaj ilość miesięcy):", min_value=0.0, step=0.5, format="%.1f", value=None, key=f"input_substrate_age_val_{active_id}")
+    substrate_age_val = st.number_input("Wiek podłoża (liczba miesięcy):", min_value=0.0, step=0.5, format="%.1f", value=None, key=f"input_substrate_age_val_{active_id}")
 
     st.write("2. Czy jest instalacja ogrzewania podłogowego?")
     default_heating = st.session_state.get(f"input_heating_exists_{active_id}", "NIE")
@@ -4824,7 +4906,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 info_bulb(
                     key="h_type_elek_gleb",
                     title="Elektryczne ogrzewanie głębokie",
-                    description="**Elektryczne ogrzewanie głębokie** – instalacja ogrzewania podłogowego elektrycznego zatopiona w jastrychu, bądź znajdująca się pod jastrychem, w postaci folii albo przewodów.",
+                    description="**Elektryczne ogrzewanie głębokie** – instalacja ogrzewania podłogowego elektrycznego zatopiona w jastrychu bądź znajdująca się pod jastrychem, w postaci folii albo przewodów.",
                     image_path=["ogrzewanie_elektryczne_glebokie_1.png", "ogrzewanie_elektryczne_glebokie_2.png"]
                 )
             elif h_type == "w suchej zabudowie":
@@ -5088,7 +5170,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 local_leveling_kg = st.number_input("Ilość masy szpachlowej Z 645 (kg):", min_value=0.0, value=None, key=f"ll_kg_{active_id}")
                 if local_leveling_kg:
                     bags_ll = math.ceil(local_leveling_kg / 25)
-                    st.info(f"Ilość worków Z 645: **{bags_ll} szt. po 25 kg**")
+                    st.info(f"Liczba worków Z 645: **{bags_ll} szt. po 25 kg**")
                     if firma != "Uzin":
                         wf_val = st.session_state.get(f'whole_fl_{active_id}', 'NIE')
                         if substrate == "podłoże z płyty OSB":
@@ -5281,7 +5363,7 @@ if __name__ == "__main__" and st.runtime.exists():
         cork_rubber_mat = "NIE"
 
         if needs_levelling == "TAK" and substrate == "suchy jastrych (knauf, fermacell itp.)":
-            st.info("ℹ️ Wylewanie masy samopoziomującej na suchym jastrychu (z siatką AR 150) wyklucza konieczność stosowania płyt odsprzegających RP oraz maty flizelinowej.")
+            st.info("ℹ️ Wylewanie masy samopoziomującej na suchym jastrychu (z siatką AR 150) wyklucza konieczność stosowania płyt odsprzęgających RP oraz maty flizelinowej.")
         elif needs_levelling == "TAK":
             st.write("4aa. Czy całość podłoża wymaga uzbrojenia płytą RP?")
             whole_rp = st.radio("Uzbrojenie płytą RP na całej powierzchni:", ["TAK", "NIE"], index=1, horizontal=True, key=f"whole_rp_{active_id}")
@@ -5319,7 +5401,7 @@ if __name__ == "__main__" and st.runtime.exists():
             is_weak_mass = (substrate == "masa samorozlewna" or already_levelled == "TAK") and temp_strength_val in [1, 2] and needs_levelling == "NIE"
             
             if (substrate == "masa samorozlewna" or already_levelled == "TAK") and needs_levelling == "NIE" and temp_strength_val >= 3:
-                st.info("ℹ️ **Brak konieczności uzbrajenia:** Wytrzymałość masy jest odpowiednia (klasa C20 lub wyższa). Podłoże nie wymaga stosowania płyt odsprzęgających RP ani maty flizelinowej.")
+                st.info("ℹ️ **Brak konieczności uzbrojenia:** Wytrzymałość masy jest odpowiednia (klasa C20 lub wyższa). Podłoże nie wymaga stosowania płyt odsprzęgających RP ani maty flizelinowej.")
                 whole_rp = "NIE"
                 whole_fleece = "NIE"
                 cork_rubber_mat = "NIE"
@@ -5330,7 +5412,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 temp_whole_rp_val = st.session_state.get(f"whole_rp_{active_id}", "NIE")
                 temp_whole_fl_val = st.session_state.get(f"whole_fl_{active_id}", "NIE")
                 if is_weak_mass and temp_whole_rp_val != "TAK" and temp_whole_fl_val != "TAK":
-                    st.error("🚨 **WYMAGANA AKCJA:** Podłoże z słabej/bardzo słabej masy samorozlewnej (poniżej C20) wymaga uzbrojenia. Zaznacz **TAK** przy uzbrojeniu płytą RP (4aa) lub matą flizelinową (4b) poniżej!")
+                    st.error("🚨 **WYMAGANA AKCJA:** Podłoże ze słabej/bardzo słabej masy samorozlewnej (poniżej C20) wymaga uzbrojenia. Zaznacz **TAK** przy uzbrojeniu płytą RP (4aa) lub matą flizelinową (4b) poniżej!")
 
                 st.write("4aa. Czy całość podłoża wymaga uzbrojenia płytą RP?")
                 default_rp_index = 0 if (flooring_type == "deska lita" and temp_strength_val <= 2) else 1
@@ -5430,11 +5512,11 @@ if __name__ == "__main__" and st.runtime.exists():
                 info_bulb(
                     key="cracks_pek_bulb",
                     title="Pęknięcia podłoża do zespolenia",
-                    description="**Pęknięcia** przechodzące przez cały jastrych, a szczególnie te, które klawiszują, ulegają ugięciom. Bądź te, które potencjalnie mogą postępować, wymagają **zespolenia siłowego**.",
+                    description="**Pęknięcia** przechodzące przez całą grubość jastrychu – szczególnie te, które klawiszują (uginają się pod obciążeniem) lub mogą się powiększać – wymagają **zespolenia siłowego**.",
                     image_path=["dylatacje_klawiszujace_3.png", "dylatacje_klawiszujace_4.png"]
                 )
             if cracks_pek == "TAK":
-                pek_meters = st.number_input("Ilość mb pęknięć do zespolenia:", min_value=0.0, step=0.1, value=None, key=f"input_pek_meters_{active_id}")
+                pek_meters = st.number_input("Długość pęknięć do zespolenia (mb):", min_value=0.0, step=0.1, value=None, key=f"input_pek_meters_{active_id}")
                 img_pek = st.file_uploader("Zdjęcia pęknięć:", accept_multiple_files=True, type=["png", "jpg", "jpeg"], key=f"img_pek_{active_id}")
 
             st.divider()
@@ -5460,11 +5542,11 @@ if __name__ == "__main__" and st.runtime.exists():
                     image_path=["dylatacje_klawiszujace_1.png", "dylatacje_klawiszujace_2.png"]
                 )
             if cracks_klaw == "TAK":
-                klaw_meters = st.number_input("Ilość mb klawiszujących:", min_value=0.0, step=0.1, value=None, key=f"input_klaw_meters_{active_id}")
+                klaw_meters = st.number_input("Długość klawiszujących dylatacji (mb):", min_value=0.0, step=0.1, value=None, key=f"input_klaw_meters_{active_id}")
                 img_klaw = st.file_uploader("Zdjęcia klawiszujących dylatacji:", accept_multiple_files=True, type=["png", "jpg", "jpeg"], key=f"img_klaw_{active_id}")
 
         st.divider()
-        st.write("7. Czy dylatacje obwodowe zachowane prawidłowo?")
+        st.write("7. Czy dylatacje obwodowe zostały zachowane prawidłowo?")
         dilatations_obw_ok = st.radio("Dylatacje obwodowe:", ["TAK", "NIE"], index=0, horizontal=True, key=f"input_dilatations_obw_ok_{active_id}")
 
     col_w1, col_w2 = st.columns(2)
@@ -5554,7 +5636,7 @@ if __name__ == "__main__" and st.runtime.exists():
 
     # Dynamic check for mass strength requirements
     if (substrate == "masa samorozlewna" or already_levelled == "TAK") and strength_val == 1 and needs_levelling == "TAK":
-        st.warning("⚠️ **Błąd technologiczny:** Brak możliwości wylania masy na tę bardzo słabą masę. Konieczność jej usunięcia (zerwania) przed wylaniem nowej masy.")
+        st.warning("⚠️ **Błąd technologiczny:** Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy.")
 
     if (already_levelled == "TAK" or substrate == "masa samorozlewna") and needs_levelling == "NIE":
         class_val = 0
@@ -5582,13 +5664,13 @@ if __name__ == "__main__" and st.runtime.exists():
                 temp_whole_fl = st.session_state.get(f'whole_fl_{active_id}', "NIE")
                 temp_whole_rp = st.session_state.get(f'whole_rp_{active_id}', "NIE")
                 if temp_whole_fl != "TAK" and temp_whole_rp != "TAK":
-                    st.warning("⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (Zweryfikuj parametry wytrzymałości w sekcji \"11. Testy mechaniczne i Wytrzymałość\"). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I).")
+                    st.warning("⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (zweryfikuj parametry wytrzymałości w sekcji \"11. Testy mechaniczne i Wytrzymałość\"). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I).")
             elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"] and class_val < 30:
                 if klej_typ != "elastyczny":
-                    st.warning(f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony.")
+                    st.warning(f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony.")
             elif flooring_type in ["deska warstwowa", "podłoga laminowana"] and class_val < 25:
                 if klej_typ != "elastyczny":
-                    st.warning(f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony.")
+                    st.warning(f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony.")
     if zakres_obszaru == "podział na sekcje":
         st.write("---")
         st.write("### 💾 Zapisz dane sekcji")
@@ -5695,7 +5777,7 @@ if __name__ == "__main__" and st.runtime.exists():
 
         if not has_bypass:
             if (substrate == "masa samorozlewna" or temp_already_levelled == "TAK") and temp_needs_levelling == "TAK" and strength_val == 1:
-                masa_error = "⚠️ **Błąd technologiczny:** Brak możliwości wylania masy na tę bardzo słabą masę. Konieczność jej usunięcia (zerwania) przed wylaniem nowej masy (Zmień parametry w punkcie 4/4a (Wyrównanie masą) lub sekcji 11 - Testy mechaniczne i Wytrzymałość). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I)."
+                masa_error = "⚠️ **Błąd technologiczny:** Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy (Zmień parametry w punkcie 4/4a (Wyrównanie masą) lub sekcji 11 - Testy mechaniczne i Wytrzymałość). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I)."
             
             if not masa_error and (substrate == "masa samorozlewna" or temp_already_levelled == "TAK") and masa_class and temp_needs_levelling == "NIE":
                 if "poniżej" in masa_class.lower() or "ponizej" in masa_class.lower():
@@ -5719,13 +5801,13 @@ if __name__ == "__main__" and st.runtime.exists():
                         masa_error = "⚠️ **Błąd technologiczny:** Z uwagi na niską wytrzymałość masy samopoziomującej pod wybraną okładzinę, konieczne jest zastosowanie na całości maty flizelinowej WAKOL EM 140. Zaznacz 'TAK' w pytaniu 4b."
                 else:
                     if class_val < 20:
-                        masa_error = "⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (Zweryfikuj klasę wytrzymałości podłoża w sekcji 11 - Testy mechaniczne i Wytrzymałość). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I)."
+                        masa_error = "⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (zweryfikuj klasę wytrzymałości podłoża w sekcji 11 - Testy mechaniczne i Wytrzymałość). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I)."
                     elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"] and class_val < 30:
                         if klej_typ != "elastyczny":
-                            masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony."
+                            masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony."
                     elif flooring_type in ["deska warstwowa", "podłoga laminowana"] and class_val < 25:
                         if klej_typ != "elastyczny":
-                            masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony."
+                            masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony."
 
         # HELPER FUNCTIONS FOR MULTI-SUBSTRATE PROCESSING
         def get_dane_for_substrate(sub_idx):
@@ -6246,7 +6328,7 @@ if __name__ == "__main__" and st.runtime.exists():
             
             is_very_weak = (substrate == "masa samorozlewna" or already_levelled == "TAK") and strength_val == 1 and needs_levelling == "TAK"
             if is_very_weak:
-                return "⚠️ **Błąd technologiczny:** Brak możliwości wylania masy na tę bardzo słabą masę. Konieczność jej usunięcia (zerwania) przed wylaniem nowej masy.", set()
+                return "⚠️ **Błąd technologiczny:** Brak możliwości wylania nowej masy na istniejącą, bardzo słabą masę. Konieczne jest jej usunięcie (zerwanie) przed wylaniem nowej warstwy.", set()
 
             err = None
             hl = set()
@@ -6304,7 +6386,7 @@ if __name__ == "__main__" and st.runtime.exists():
                     err = "⚠️ **Błąd:** Zaznaczono planowane wyrównanie podłoża masą samorozlewną. Proszę przejść do sekcji \"Dodatkowe czynności przygotowawcze\" i podać planowaną grubość masy w Punkcie 4a."
                     hl = {"lev_thick_other"}
             elif decision_after_cure == "Wykonanie bariery przeciwwilgociowej" and strength_val == 1 and not dane.get("curing_not_done") and substrate != "płyta fundamentowa":  # płyta: PS 275, potem bariera
-                err = "⚠️ **Błąd technologiczny:** Jeśli podłoże jest bardzo słabe, **nie można** wykonać bariery przeciwwilgociowej (niezależnie od tego, czy wylewamy masę, czy kleimy bezpośrednio). **Musisz doprowadzić jastrych do normatywnego poziomu wilgoci.**, żeby móc go zagruntować i wzmocnić. Zmień opcję w sekcji \"Wilgotność podłoża\" (pytanie o postępowanie z podwyższoną wilgocią) na osuszanie."
+                err = "⚠️ **Błąd technologiczny:** Jeśli podłoże jest bardzo słabe, **nie można** wykonać bariery przeciwwilgociowej (niezależnie od tego, czy wylewamy masę, czy kleimy bezpośrednio). **Musisz doprowadzić jastrych do normatywnego poziomu wilgoci**, aby móc go zagruntować i wzmocnić. Zmień opcję w sekcji \"Wilgotność podłoża\" (pytanie o postępowanie z podwyższoną wilgocią) na osuszanie."
                 hl = set()
                 
             # Przy kardynalnym błędzie wilgoci (brak możliwości montażu) wymagania co do kleju/wytrzymałości masy nie mają znaczenia
@@ -6327,13 +6409,13 @@ if __name__ == "__main__" and st.runtime.exists():
                     if has_bypass:
                         pass
                     elif class_val < 20:
-                        masa_error = "⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (Zweryfikuj parametry wytrzymałości w sekcji \"11. Testy mechaniczne i Wytrzymałość\"). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I)."
+                        masa_error = "⚠️ **Błąd technologiczny:** Masa poniżej C20 stanowi nienormatywne podłoże do klejenia jakichkolwiek okładzin. Podłoże jest nienormatywnie słabe i wymaga wzmocnienia (zweryfikuj parametry wytrzymałości w sekcji \"11. Testy mechaniczne i Wytrzymałość\"). Istnieje możliwość uzbrojenia podłoża matą flizelinową WAKOL EM 140 lub płytą poliestrową/RP (szczegóły opisano w części: Czynności przygotowawcze pod klejenie okładzin drewnianych / Dodatek Czynności I)."
                     elif flooring_type in ["deska lita", "lity parkiet", "mozaika drewniana"] and class_val < 30:
                         if klej_typ != "elastyczny":
-                            masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony."
+                            masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony."
                     elif flooring_type in ["deska warstwowa", "podłoga laminowana"] and class_val < 25:
                         if klej_typ != "elastyczny":
-                            masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju w sekcji wyboru rodzaju kleju na górze strony."
+                            masa_error = f"⚠️ **Błąd technologiczny:** Przy wytrzymałości masy {masa_class} konieczne jest użycie kleju elastycznego pod {flooring_type}. Zmień rodzaj kleju na górze strony."
                 if masa_error:
                     err = masa_error
                     
@@ -6342,22 +6424,6 @@ if __name__ == "__main__" and st.runtime.exists():
         def render_combined_potrzebne_materialy(global_materials, include_cost, rep):
             if not global_materials: return
             if not include_cost: return
-
-            rep.write("\n**Kosztorys materiałowy zbiorczy – rzeczywiste zużycie (Netto)**")
-            total1 = 0.0
-            for m in global_materials:
-                if m.get('price_per_unit', 0) > 0:
-                    line, cost = _kosztorys_line_v1(m)
-                    rep.write(line)
-                    total1 += cost
-                else:
-                    unit = m.get('unit', 'kg')
-                    pkg_size = m.get('pkg_size', 1)
-                    kg = m['kg']
-                    real_p = kg / pkg_size if pkg_size else kg
-                    real_str = str(int(real_p)) if real_p == int(real_p) else f"{real_p:.1f}".replace('.', ',')
-                    rep.write(f"- {m['name']}: {kg:.2f} {unit} ({real_str} opak. po {pkg_size} {unit}) — cena do ustalenia")
-            rep.write(f"**RAZEM NETTO (Wariant 1 - rzeczywiste zużycie): {total1:.2f} PLN**")
 
             rep.write("\n**Kosztorys materiałowy zbiorczy – pełne opakowania (Netto)**")
             total2 = 0.0
@@ -6370,7 +6436,7 @@ if __name__ == "__main__" and st.runtime.exists():
                     unit = m.get('unit', 'kg')
                     combo = m.get('combo', f"{m['bought_qty']} {unit}")
                     rep.write(f"- {m['name']}: {combo} — cena do ustalenia")
-            rep.write(f"**RAZEM NETTO (Wariant 2 - pełne opakowania): {total2:.2f} PLN**")
+            rep.write(f"**RAZEM NETTO: {total2:.2f} PLN**")
 
         # MULTI-SUBSTRATE VALIDATION
         err = None
@@ -6479,10 +6545,10 @@ if __name__ == "__main__" and st.runtime.exists():
             # Render the combined costing table at the end
             render_combined_potrzebne_materialy(global_materials, include_cost, rep)
             
-            rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, przestrzegając reguł rzemiosła i obowiązujących norm oraz instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**Pressomess, CM, Rysik, GAN Compact B.**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numer telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
+            rep.write("\n**Prosimy o zapoznanie się z kartami technicznymi zalecanych produktów WAKOL.**\n\nPodstawą naszego zalecenia jest stosowanie i prawidłowa obróbka wszystkich wymienionych materiałów firmy WAKOL w podanej kolejności, z zachowaniem zasad sztuki budowlanej, obowiązujących norm i instrukcji.\n\n<small>Badania zostały wykonane przez osobę doświadczoną za pomocą urządzeń skalibrowanych (**PressoMess, CM, rysik, GAN Compact B**). Istnieje dokumentacja fotograficzna badań. Wyniki badań w kontekście normalizacji odnosimy do opracowań Instytutu Techniki Budowlanej i opracowań Stowarzyszenia Posadzkarze Polscy.</small>\n\n<small>Niniejsze zalecenia mają charakter informacyjny i zostały przygotowane na podstawie danych wprowadzonych do aplikacji. Loba-Wakol Polska Sp. z o.o. nie ponosi odpowiedzialności za inwestycje, na których oględzin nie przeprowadził pracownik Loba-Wakol. Przed rozpoczęciem prac należy zapoznać się z kartami technicznymi zalecanych produktów; w razie wątpliwości zalecamy konsultację z doradcą technicznym WAKOL.</small>\n\nW przypadku jakichkolwiek pytań lub wątpliwości proszę o kontakt pod numerem telefonu: 603 214 218\n\nZ poważaniem,\n\nLoba-Wakol Polska Sp. z o.o.\n" + autor)
             
             # Wyświetlenie na ekranie
-            st.markdown(rep.get_markdown())
+            st.markdown(podlinkuj_produkty_wakol(rep.get_markdown()))
             
             st.markdown("""
     <div style="font-family: Arial, sans-serif; color: #333; max-width: 800px;">
@@ -6538,7 +6604,7 @@ if __name__ == "__main__" and st.runtime.exists():
             target_materials = global_materials if global_materials else (list_of_dane_protokolow[0].get('materials', []) if list_of_dane_protokolow else [])
             
             if target_materials and include_cost:
-                with st.expander("📦 Specyfikacja zamawianych produktów (Wariant 2 - pełne opakowania)", expanded=True):
+                with st.expander("📦 Specyfikacja zamawianych produktów (pełne opakowania)", expanded=True):
                     order_items = []
                     total_order_netto = 0.0
                     
