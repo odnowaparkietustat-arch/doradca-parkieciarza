@@ -1429,7 +1429,7 @@ def will_use_pu_primer(dane):
             return True
     if s_val in [3, 4] and lev == "NIE":
         return True
-    if s_val == 3 and lev == "TAK" and sub in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and thick > 5:
+    if s_val == 3 and lev == "TAK" and sub in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and thick >= 5:
         return True
     return False
 
@@ -1877,11 +1877,9 @@ def render_wspolna_chemia(dane, rep):
 
     is_mass_substrate = (dane['substrate'] == "masa samorozlewna" or dane.get('already_levelled') == "TAK")
     if is_mass_substrate and dane.get('strength_val') in [3, 4, 5]:
-        if dane['strength_val'] == 3:
-            write_and_track(dane, rep, 'D 3004')
-            return True
-        else: # C25 and higher
-            return False
+        # Nowa masa wylewana na istniejącą masę C20 / C25 / C30 → zawsze grunt D 3004
+        write_and_track(dane, rep, 'D 3004')
+        return True
 
     if dane['substrate'] == "suchy jastrych (knauf, fermacell itp.)" and dane.get('needs_levelling') == "NIE":
         firma_is_mapei = (dane.get('firma') == "Mapei")
@@ -1925,7 +1923,7 @@ def render_wspolna_chemia(dane, rep):
                 write_and_track(dane, rep, 'D 3004 (bruzdowane)')
                 used_d3004 = True
             elif dane['strength_val'] in [3, 4, 5]:
-                if dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['leveling_thickness'] and dane['leveling_thickness'] > 5:
+                if dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['leveling_thickness'] and dane['leveling_thickness'] >= 5:  # anhydryt + masa od 5 mm: obowiązkowo PU 280
                     write_and_track(dane, rep, 'PU 280 (1W)')
                 else:
                     write_and_track(dane, rep, 'D 3004')
@@ -2006,7 +2004,7 @@ def render_chemia_deska_warstwowa(dane, rep):
                 write_and_track(dane, rep, 'D 3004 (bruzdowane)')
                 used_d3004 = True
             elif dane['strength_val'] in [3, 4, 5]:
-                if dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['leveling_thickness'] and dane['leveling_thickness'] > 5:
+                if dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['leveling_thickness'] and dane['leveling_thickness'] >= 5:  # anhydryt + masa od 5 mm: obowiązkowo PU 280
                     write_and_track(dane, rep, 'PU 280 (1W)')
                 else:
                     write_and_track(dane, rep, 'D 3004')
@@ -2098,7 +2096,7 @@ def render_chemia_deska_lita(dane, rep):
                 write_and_track(dane, rep, 'D 3004 (bruzdowane)')
                 used_d3004 = True
             elif dane['strength_val'] in [3, 4, 5]:
-                if dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['leveling_thickness'] and dane['leveling_thickness'] > 5:
+                if dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['leveling_thickness'] and dane['leveling_thickness'] >= 5:  # anhydryt + masa od 5 mm: obowiązkowo PU 280
                     write_and_track(dane, rep, 'PU 280 (1W)')
                 else:
                     write_and_track(dane, rep, 'D 3004')
@@ -2444,8 +2442,9 @@ def generate_report_lvt_cienkie(dane, rep):
             rep.write("* **Konieczność przeprowadzenia pełnego procesu wygrzewania podłoża** zgodnie z protokołem.")
         rep.write("* Szlif podłoża w celu uzyskania gładkiej powierzchni.")
         rep.write("* Dokładne odkurzenie powierzchni odkurzaczem przemysłowym.")
+        # Klejenie bezpośrednio na masę (cienkie okładziny): C20 → D 3055 (150 g/m²); C25 i C30 → bez gruntu
         if dane.get('strength_val') == 3:
-            write_and_track(dane, rep, 'D 3004')
+            write_and_track(dane, rep, 'D 3055')
         rep.write("**b) klejenie okładziny:**")
         if dane.get('moisture') == "ponadnormatywnie wilgotne":
             rep.write("Po doprowadzeniu do normatywnego poziomu wilgoci masy zalecamy:")
@@ -2562,7 +2561,7 @@ def render_chemia_lvt_grube(dane, rep):
                 write_and_track(dane, rep, 'D 3004 (bruzdowane)')
                 used_d3004 = True
             elif dane['strength_val'] in [3, 4, 5]:
-                if dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['leveling_thickness'] and dane['leveling_thickness'] > 5:
+                if dane['substrate'] in ["jastrych anhydrytowy", "suchy jastrych (knauf, fermacell itp.)"] and dane['leveling_thickness'] and dane['leveling_thickness'] >= 5:  # anhydryt + masa od 5 mm: obowiązkowo PU 280
                     write_and_track(dane, rep, 'PU 280 (1W)')
                 else:
                     write_and_track(dane, rep, 'D 3004')
@@ -2743,8 +2742,9 @@ def generate_report_pcv_w_rolce(dane, rep):
             rep.write("* **Konieczność przeprowadzenia pełnego procesu wygrzewania podłoża** zgodnie z protokołem.")
         rep.write("* Szlif podłoża w celu uzyskania gładkiej powierzchni.")
         rep.write("* Dokładne odkurzenie powierzchni odkurzaczem przemysłowym.")
+        # Klejenie bezpośrednio na masę (cienkie okładziny): C20 → D 3055 (150 g/m²); C25 i C30 → bez gruntu
         if dane.get('strength_val') == 3:
-            write_and_track(dane, rep, 'D 3004')
+            write_and_track(dane, rep, 'D 3055')
         rep.write("**b) klejenie okładziny PCV:**")
         if dane.get('moisture') == "ponadnormatywnie wilgotne":
             rep.write("Po doprowadzeniu do normatywnego poziomu wilgoci masy zalecamy:")
@@ -2851,8 +2851,9 @@ def generate_report_wykladzina_dywanowa(dane, rep):
             rep.write("* **Konieczność przeprowadzenia pełnego procesu wygrzewania podłoża** zgodnie z protokołem.")
         rep.write("* Szlif podłoża w celu uzyskania gładkiej powierzchni.")
         rep.write("* Dokładne odkurzenie powierzchni odkurzaczem przemysłowym.")
+        # Klejenie bezpośrednio na masę (cienkie okładziny): C20 → D 3055 (150 g/m²); C25 i C30 → bez gruntu
         if dane.get('strength_val') == 3:
-            write_and_track(dane, rep, 'D 3004')
+            write_and_track(dane, rep, 'D 3055')
         rep.write("**b) klejenie wykładziny tekstylnej:**")
         if dane.get('moisture') == "ponadnormatywnie wilgotne":
             rep.write("Po doprowadzeniu do normatywnego poziomu wilgoci masy zalecamy:")
