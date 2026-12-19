@@ -520,15 +520,27 @@ def info_bulb(key: str, title: str, description: str, image_path = None, help_to
             st.markdown(description)
 
 
+_GRUNTY = ('PU 280', 'PU 235', 'PS 275', 'PS 205', 'D 3004', 'D 3045', 'D 3055', 'D 3080')
+_ZDANIE_KLEJENIA = "Klejenie okładziny należy przeprowadzić przy użyciu"
+
 class ReportBuilder:
     def __init__(self):
         self.md_lines = []
-    
+        self.grunt_w_sekcji = False  # czy w bieżących zaleceniach zastosowano grunt
+
+    def _dopisz(self, text):
+        text = str(text)
+        if "II. Zalecenia" in text:
+            self.grunt_w_sekcji = False
+        elif not self.grunt_w_sekcji and _ZDANIE_KLEJENIA in text:
+            text = text.replace(_ZDANIE_KLEJENIA, "Klejenie okładziny należy przeprowadzić bezpośrednio, bez gruntowania, przy użyciu")
+        self.md_lines.append(format_special_report_statements(text))
+
     def write(self, text):
-        self.md_lines.append(format_special_report_statements(str(text)))
+        self._dopisz(text)
         
     def markdown(self, text):
-        self.md_lines.append(format_special_report_statements(str(text)))
+        self._dopisz(text)
         
     def error(self, text):
         st.error(text)
@@ -1016,6 +1028,8 @@ def get_primer_family(name):
 
 def write_and_track(dane, rep, prod_key, custom_kg=None):
     prod = PRODUCTS[prod_key]
+    if prod_key.startswith(_GRUNTY) and hasattr(rep, 'grunt_w_sekcji'):
+        rep.grunt_w_sekcji = True
 
     is_weak_mass_fleece_case = (
         prod_key == 'PU 280 (1W)'
