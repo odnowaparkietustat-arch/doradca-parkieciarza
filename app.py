@@ -699,7 +699,11 @@ def render_wspolne_dane_optyczne(dane, rep):
     czynnosci_clean = dane.get('dodatkowe_czynnosci', '').strip()
     if (czynnosci_clean.startswith('"') and czynnosci_clean.endswith('"')) or (czynnosci_clean.startswith("'") and czynnosci_clean.endswith("'")):
         czynnosci_clean = czynnosci_clean[1:-1].strip()
-    dodatkowe_czynnosci_txt = f" Czynności przygotowawcze: **{czynnosci_clean}**" if czynnosci_clean else ""
+    # jedno pole „Dodatkowe informacje” – ewentualne stare „czynności” dołączamy do niego
+    if czynnosci_clean:
+        info_clean = f"{info_clean} {czynnosci_clean}".strip() if info_clean else czynnosci_clean
+        dodatkowe_txt = f" **{info_clean}**"
+    dodatkowe_czynnosci_txt = ""
 
     area_txt = f" o powierzchni {dane['area_m2']} m²" if dane.get('area_m2') else ""
     masa_class_txt = ""
@@ -712,7 +716,8 @@ def render_wspolne_dane_optyczne(dane, rep):
     if dane['substrate'] == "suchy jastrych (knauf, fermacell itp.)" and dane['flooring_type'] in ["lvt cienkie", "pcv w rolce", "wykładzina dywanowa"]:
         dry_joint_warning_txt = " **Uwaga: Przy montażu cienkich okładzin na suchym jastrychu istnieje ryzyko wystąpienia efektu odznaczania się łączeń pomiędzy elementami. Zaleca się wylanie masy lub co najmniej zaszpachlowanie łączeń.**"
 
-    full_opt_report = f"Podłoże pod planowaną okładzinę ({dane['flooring_type']}) stanowi {dane['substrate']}{masa_class_txt}{area_txt}{age_txt}.{dodatkowe_txt}{dodatkowe_czynnosci_txt}{demolition_txt}{heat_txt}{curing_txt}{dil_txt}{klaw_txt}{pek_txt}{holes_txt}{local_level_txt}{level_txt}{whole_fleece_txt}{whole_rp_txt}{local_fleece_txt}{residues_txt}{already_levelled_txt} {vent_txt}{evenness_txt}{dry_joint_warning_txt}"
+    full_opt_report = f"Podłoże pod planowaną okładzinę ({dane['flooring_type']}) stanowi {dane['substrate']}{masa_class_txt}{area_txt}{age_txt}.{demolition_txt}{heat_txt}{curing_txt}{dil_txt}{klaw_txt}{pek_txt}{holes_txt}{local_level_txt}{level_txt}{whole_fleece_txt}{whole_rp_txt}{local_fleece_txt}{residues_txt}{already_levelled_txt} {vent_txt}{evenness_txt}{dry_joint_warning_txt}"
+    full_opt_report = full_opt_report.rstrip() + (f" {dodatkowe_txt.strip()}" if dodatkowe_txt else "")
     rep.write(f"**a) oględziny optyczne:** {full_opt_report}")
     
     presso_valid = [str(p) for p in dane.get('presso_results', []) if p is not None]
@@ -5701,9 +5706,9 @@ if __name__ == "__main__" and st.runtime.exists():
     st.write("10. Rodzaj wentylacji")
     ventilation_type = st.radio("Wentylacja:", ["Grawitacyjna", "Mechaniczna"], index=None, horizontal=True, key=f"input_ventilation_type_{active_id}")
 
-    dodatkowe_czynnosci = st.text_area("Dodatkowe czynności przygotowawcze (opcjonalnie):", placeholder="Wpisz inne wymagane czynności przygotowawcze (np. dodatkowe szlifowanie, odkurzanie, nacinanie)...", key=f"input_dodatkowe_czynnosci_{active_id}")
+    dodatkowe_czynnosci = st.session_state.get(f"input_dodatkowe_czynnosci_{active_id}", "") or ""
     dodatkowe_informacje = st.text_area("Dodatkowe informacje z oględzin (opcjonalnie):", placeholder="Wpisz inne zaobserwowane uwagi do protokołu...", key=f"input_dodatkowe_informacje_{active_id}")
-    img_dodatkowe = st.file_uploader("Zdjęcia - dodatkowe informacje:", accept_multiple_files=True, type=["png", "jpg", "jpeg"], key=f"img_dod_{active_id}")
+    img_dodatkowe = st.file_uploader("Zdjęcia:", accept_multiple_files=True, type=["png", "jpg", "jpeg"], key=f"img_dod_{active_id}")
 
     if substrate not in ["suchy jastrych (knauf, fermacell itp.)", "podłoże drewniane (parkiet, deska)", "podłoże z płyty OSB"]:
         st.write("### 11. Testy mechaniczne i Wytrzymałość")
