@@ -1,3 +1,4 @@
+import re
 import streamlit as st
 from datetime import date
 import io
@@ -42,6 +43,56 @@ def _feedback_form_target():
     entry = next((k for k in urllib.parse.parse_qs(parsed.query) if k.startswith("entry.")), None)
     url = urllib.parse.urlunparse(parsed._replace(query="")).replace("/viewform", "/formResponse")
     return url, entry
+
+# --- KOTWICE: przewijanie z komunikatu błędu do pola, które trzeba uzupełnić ---
+_KOTWICE_W_PRZEBIEGU = []
+
+def _kotwica(nazwa):
+    """Niewidoczny znacznik nad polem – cel linku „👉 pokaż” w komunikacie błędu."""
+    styl = _CSS_KOTWIC if not _KOTWICE_W_PRZEBIEGU else ""
+    _KOTWICE_W_PRZEBIEGU.append(nazwa)
+    st.markdown(styl + f'<div class="kotwica-pola" id="cel-{nazwa}"></div>', unsafe_allow_html=True)
+
+_CSS_KOTWIC = """<style>
+.kotwica-pola { height: 0; scroll-margin-top: 110px; }
+div[data-testid="stElementContainer"]:has(.kotwica-pola) { margin-bottom: -1rem; }
+a.pokaz-pole { display:inline-block; margin-top:4px; padding:8px 16px; border-radius:8px;
+  background:#d62828; color:#fff !important; font-weight:700; text-decoration:none !important; }
+a.pokaz-pole:hover { background:#a91d1d; }
+</style>"""
+
+_KOLEJNOSC_PRZEWIJANIA = ["input_substrate", "substrate_stable", "jastrych_moisture_val", "podklad_moisture_radio",
+    "moisture_val", "masa_moisture_radio", "em_test_val", "emissions_test_val", "needs_lev_radio", "already_lev_radio",
+    "lvt_already_lev", "lvt_lev_thick", "dry_res_thick", "lev_thick_other", "already_lev_moisture",
+    "whole_rp", "whole_fl", "strength_val_slider", "input_klej_typ"]
+
+def _cel_bledu(komunikat, pola):
+    """Wybiera pole, do którego przewinąć: najpierw podświetlone pola, potem domysł z treści komunikatu."""
+    kandydaci = [k for k in _KOLEJNOSC_PRZEWIJANIA if k in (pola or set())]
+    t = komunikat or ""
+    if "4b" in t: kandydaci.append("whole_fl")
+    if "4aa" in t or "płytą RP" in t or "płytą poliestrową/RP" in t: kandydaci.append("whole_rp")
+    if "rodzaj kleju" in t.lower(): kandydaci.append("input_klej_typ")
+    if "Punkt 4" in t or "punkt 4" in t:
+        kandydaci += ["needs_lev_radio", "already_lev_radio", "lvt_already_lev", "lvt_lev_thick", "dry_res_thick", "lev_thick_other"]
+    if "11" in t and ("Testy mechaniczne" in t or "Wytrzymałość" in t): kandydaci.append("strength_val_slider")
+    if "wilgotno" in t.lower(): kandydaci += ["jastrych_moisture_val", "moisture_val", "masa_moisture_radio", "podklad_moisture_radio"]
+    for k in kandydaci:
+        if k in _KOTWICE_W_PRZEBIEGU:
+            return k
+    return None
+
+_WZOR_PUNKTU = re.compile(r'((?:[Pp]unkt(?:cie)?|pytaniu|sekcji)\s+["„]?\d+[a-z]*(?:/\d*[a-z]+)?)')
+
+def pokaz_blad_z_przewijaniem(miejsce, komunikat, pola):
+    cel = _cel_bledu(komunikat, pola)
+    with miejsce.container():
+        if cel:
+            # pierwsze odwołanie do punktu (np. „Punkt 4/4a”) staje się podświetlonym linkiem
+            komunikat = _WZOR_PUNKTU.sub(lambda m: f"[**{m.group(1)} 👉 pokaż**](#cel-{cel})", komunikat, count=1)
+        st.error(komunikat)
+        if cel:
+            st.markdown(f'<a class="pokaz-pole" href="#cel-{cel}">👉 Pokaż miejsce do uzupełnienia</a>', unsafe_allow_html=True)
 
 def render_zglos_uwage():
     """Proste okienko: tester wpisuje uwagę, aplikacja zapisuje ją w Formularzu Google."""
@@ -4680,6 +4731,7 @@ if __name__ == "__main__" and st.runtime.exists():
     szpachlowanie_laczen = "NIE"
     if flooring_type in ["deska warstwowa", "podłoga laminowana", "lity parkiet", "mozaika drewniana", "deska lita"]:  # LVT grube – klej dobierany automatycznie
         default_klej_idx = 1
+        _kotwica("input_klej_typ")
         klej_typ = st.radio("Rodzaj kleju:", ["elastyczny", "bezprzesuwny"], index=default_klej_idx, horizontal=True, key="input_klej_typ")
         if flooring_type == "podłoga laminowana" and klej_typ == "elastyczny":
             st.warning("⚠️ **Podłogę laminowaną klei się wyłącznie klejem bezprzesuwnym (WAKOL PU 225).** Protokół zostanie przygotowany z klejem bezprzesuwnym.")
@@ -4857,6 +4909,7 @@ if __name__ == "__main__" and st.runtime.exists():
     else:
         sub_lbl = "1. Rodzaj podłoża:"
         
+    _kotwica("input_substrate")
     substrate = st.selectbox(
         sub_lbl,
         options,
@@ -4883,6 +4936,7 @@ if __name__ == "__main__" and st.runtime.exists():
             st.write("1a. Czy podłoże jest stabilnie związane z podkładem?")
             stable_lbl = "Stabilność podłoża:"
         stable_index = None if substrate == "podłoże drewniane (parkiet, deska)" else 0
+        _kotwica("substrate_stable")
         substrate_stable = st.radio(stable_lbl, ["TAK", "NIE"], index=stable_index, horizontal=True, key=f"substrate_stable_{active_id}")
         if substrate_stable == "NIE":
             ceramic_action = None
@@ -4995,6 +5049,7 @@ if __name__ == "__main__" and st.runtime.exists():
         else:
             st.write("2a. Ocena wilgotności podkładu pod masą:")
             podklad_lbl = "Wilgotność podkładu:"
+        _kotwica("podklad_moisture_radio")
         podklad_moisture = st.radio(podklad_lbl, ["suchy", "mokry"], index=None, horizontal=True, key=f"podklad_moisture_radio_{active_id}")
 
     # --- LOGIKA NORM I BARIER ---
@@ -5030,11 +5085,13 @@ if __name__ == "__main__" and st.runtime.exists():
                 jastrych_lbl = "3. Poziom wilgoci płyty fundamentowej pod masą (%)"
                 if "jastrych_moisture_val" in st.session_state.get("highlight_fields", set()):
                     jastrych_lbl = f":red[{jastrych_lbl}]"
+                _kotwica("jastrych_moisture_val")
                 jastrych_moisture = st.number_input(jastrych_lbl, format="%.1f", value=st.session_state.get(f"jastrych_moisture_val_{active_id}"), key=f"jastrych_moisture_val_{active_id}")
                 
                 em_lbl = "3a. Badanie emisyjności pod masą (Higrometr/KRL):"
                 if "em_test_val" in st.session_state.get("highlight_fields", set()):
                     em_lbl = f":red[{em_lbl}]"
+                _kotwica("em_test_val")
                 emissions_test = st.radio(em_lbl, ["pozytywny", "negatywny", "nie badano"], index=None, horizontal=True, key=f"em_test_val_{active_id}")
                 if emissions_test == "nie badano":
                     st.error("⚠️ **Badanie emisyjności metodą KRL jest dla płyty fundamentowej obowiązkowe** – bez niego nie można wygenerować protokołu.")
@@ -5042,6 +5099,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 jastrych_lbl = "3. Poziom wilgoci jastrychu pod masą (CM %)"
                 if "jastrych_moisture_val" in st.session_state.get("highlight_fields", set()):
                     jastrych_lbl = f":red[{jastrych_lbl}]"
+                _kotwica("jastrych_moisture_val")
                 jastrych_moisture = st.number_input(jastrych_lbl, format="%.1f", value=st.session_state.get(f"jastrych_moisture_val_{active_id}"), key=f"jastrych_moisture_val_{active_id}")
     elif _substrate_no_moisture:
         if substrate != "podłoże drewniane (parkiet, deska)":
@@ -5051,11 +5109,13 @@ if __name__ == "__main__" and st.runtime.exists():
         moisture_lbl = "3. Poziom wilgoci podłoża (%)"
         if "moisture_val" in st.session_state.get("highlight_fields", set()):
             moisture_lbl = f":red[{moisture_lbl}]"
+        _kotwica("moisture_val")
         moisture = st.number_input(moisture_lbl, format="%.1f", value=st.session_state.get(f"moisture_val_{active_id}"), key=f"moisture_val_{active_id}")
         
         em_lbl = "3a. Badanie emisyjności (Higrometr/KRL):"
         if "emissions_test_val" in st.session_state.get("highlight_fields", set()):
             em_lbl = f":red[{em_lbl}]"
+        _kotwica("emissions_test_val")
         emissions_test = st.radio(em_lbl, ["pozytywny", "negatywny", "nie badano"], index=None, horizontal=True, key=f"emissions_test_val_{active_id}")
         if emissions_test == "nie badano":
             st.error("⚠️ **Badanie emisyjności metodą KRL jest dla płyty fundamentowej obowiązkowe** – bez niego nie można wygenerować protokołu.")
@@ -5063,11 +5123,13 @@ if __name__ == "__main__" and st.runtime.exists():
         moisture_lbl = "3. Ocena wilgotności masy samorozlewnej:"
         if "masa_moisture_radio" in st.session_state.get("highlight_fields", set()):
             moisture_lbl = f":red[{moisture_lbl}]"
+        _kotwica("masa_moisture_radio")
         moisture = st.radio(moisture_lbl, ["sucha", "mokra"], index=None, horizontal=True, key=f"masa_moisture_radio_{active_id}")
     else:
         moisture_lbl = "3. Poziom wilgoci podłoża (CM %)"
         if "moisture_val" in st.session_state.get("highlight_fields", set()):
             moisture_lbl = f":red[{moisture_lbl}]"
+        _kotwica("moisture_val")
         moisture = st.number_input(moisture_lbl, format="%.1f", value=st.session_state.get(f"moisture_val_{active_id}"), key=f"moisture_val_{active_id}")
 
     decision_after_cure = None
@@ -5312,6 +5374,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 needs_lbl = "Wyrównanie masą:"
             col_radio, col_bulb = st.columns([12, 1], vertical_alignment="bottom")
             with col_radio:
+                _kotwica("needs_lev_radio")
                 needs_levelling = st.radio(needs_lbl, ["TAK", "NIE"], index=1, horizontal=True, key=f"needs_lev_radio_{active_id}")
             with col_bulb:
                 info_bulb(
@@ -5324,6 +5387,7 @@ if __name__ == "__main__" and st.runtime.exists():
             leveling_thickness = 0
             leveling_mesh = "bez siatki"
             if needs_levelling == "TAK":
+                _kotwica("lev_thick_other")
                 leveling_thickness = st.number_input("Planowana grubość masy (mm):", min_value=0, value=None, key=f"lev_thick_other_{active_id}")
                 st_val = st.session_state.get(f'strength_val_slider_{active_id}', 3)
                 if st_val == 2:
@@ -5350,6 +5414,7 @@ if __name__ == "__main__" and st.runtime.exists():
             leveling_thickness = 0
             leveling_mesh = "bez siatki"
             if needs_levelling == "TAK":
+                _kotwica("dry_res_thick")
                 leveling_thickness = st.number_input("Planowana grubość masy (mm):", min_value=0, value=None, key=f"dry_res_thick_{active_id}")
                 leveling_mesh = "z siatką"
                 st.info("ℹ️ Wylewanie masy na suchym jastrychu wymaga uzbrojenia siatką AR 150 zaszpachlowaną masą szpachlową z plastyfikatorem.")
@@ -5358,6 +5423,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 szpachlowanie_laczen = st.radio("Szpachlowanie łączeń:", ["TAK", "NIE"], index=1, horizontal=True, key=f"dry_res_szpachl_{active_id}")
         elif flooring_type == "lvt cienkie" and substrate != "masa samorozlewna":
             st.write("4a. Czy podłoże zostało wyrównane masą samorozlewną?")
+            _kotwica("lvt_already_lev")
             lvt_already = st.radio("Wyrównanie:", ["TAK", "NIE"], index=1, horizontal=True, key=f"lvt_already_lev_{active_id}")
             if lvt_already == "TAK":
                 already_levelled = "TAK"
@@ -5366,6 +5432,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 already_levelled = "NIE"
                 needs_levelling = "TAK"
                 st.info("Wyrównanie podłoża (masą WAKOL Z 675) jest technologicznie wymuszone pod okładzinę LVT cienkie.")
+                _kotwica("lvt_lev_thick")
                 leveling_thickness = st.number_input("Planowana grubość masy (mm):", min_value=0, value=None, key=f"lvt_lev_thick_{active_id}")
                 if substrate == "suchy jastrych (knauf, fermacell itp.)":
                     st.info("ℹ️ Wylewanie masy na suchym jastrychu wymaga uzbrojenia siatką AR 150 zaszpachlowaną masą szpachlową z plastyfikatorem.")
@@ -5384,6 +5451,7 @@ if __name__ == "__main__" and st.runtime.exists():
                 needs_lbl = "Wyrównanie masą:"
             col_radio, col_bulb = st.columns([12, 1], vertical_alignment="bottom")
             with col_radio:
+                _kotwica("needs_lev_radio")
                 needs_levelling = st.radio(needs_lbl, ["TAK", "NIE"], index=1, horizontal=True, key=f"needs_lev_radio_{active_id}")
             with col_bulb:
                 info_bulb(
@@ -5393,6 +5461,7 @@ if __name__ == "__main__" and st.runtime.exists():
                     image_path=["wylanie_masy_1.jpg", "wylanie_masy_2.jpg"]
                 )
             if needs_levelling == "TAK":
+                _kotwica("lev_thick_other")
                 leveling_thickness = st.number_input("Planowana grubość masy (mm):", min_value=0, value=None, key=f"lev_thick_other_{active_id}")
                 if substrate == "suchy jastrych (knauf, fermacell itp.)":
                     st.info("ℹ️ Wylewanie masy na suchym jastrychu wymaga uzbrojenia siatką AR 150 zaszpachlowaną masą szpachlową z plastyfikatorem.")
@@ -5410,12 +5479,14 @@ if __name__ == "__main__" and st.runtime.exists():
                 else:
                     st.write("Czy podłoże zostało wyrównane masą samorozlewną?")
                     already_lbl = "Wcześniejsze wyrównanie:"
+                _kotwica("already_lev_radio")
                 already_levelled = st.radio(already_lbl, ["TAK", "NIE"], index=1, horizontal=True, key=f"already_lev_radio_{active_id}")
 
         if already_levelled == "TAK":
             moisture_lbl = "Ocena wilgotności masy samorozlewnej:"
             if "already_lev_moisture" in st.session_state.get("highlight_fields", set()):
                 moisture_lbl = f":red[{moisture_lbl}]"
+            _kotwica("already_lev_moisture")
             moisture = st.radio(moisture_lbl, ["suche", "ponadnormatywnie wilgotne"], index=None, horizontal=True, key=f"already_lev_moisture_{active_id}")
 
         st.divider()
@@ -5432,6 +5503,7 @@ if __name__ == "__main__" and st.runtime.exists():
             st.info("ℹ️ Wylewanie masy samopoziomującej na suchym jastrychu (z siatką AR 150) wyklucza konieczność stosowania płyt odsprzęgających RP oraz maty flizelinowej.")
         elif needs_levelling == "TAK":
             st.write("4aa. Czy całość podłoża wymaga uzbrojenia płytą RP?")
+            _kotwica("whole_rp")
             whole_rp = st.radio("Uzbrojenie płytą RP na całej powierzchni:", ["TAK", "NIE"], index=1, horizontal=True, key=f"whole_rp_{active_id}")
             if whole_rp == "TAK":
                 st.info("ℹ️ Zgodnie z wytycznymi technologicznymi, wylewanie masy samorozlewnej nastąpi na uprzednio przyklejoną płytę RP, bezpośrednio, bez konieczności stosowania gruntu.")
@@ -5451,11 +5523,13 @@ if __name__ == "__main__" and st.runtime.exists():
                     whole_rp = "NIE"
             else:
                 st.write("4aa. Czy całość podłoża wymaga uzbrojenia płytą RP?")
+                _kotwica("whole_rp")
                 whole_rp = st.radio("Uzbrojenie płytą RP na całej powierzchni:", ["TAK", "NIE"], index=1, horizontal=True, key=f"whole_rp_{active_id}")
                 if whole_rp == "TAK":
                     whole_fleece = "NIE"
                 else:
                     st.write("4b. Czy całość podłoża wymaga uzbrojenia matą flizelinową?")
+                    _kotwica("whole_fl")
                     whole_fleece = st.radio("Uzbrojenie flizeliną na całej powierzchni:", ["TAK", "NIE"], index=1, horizontal=True, key=f"whole_fl_{active_id}")
 
             cork_rubber_mat = "NIE"
@@ -5485,9 +5559,11 @@ if __name__ == "__main__" and st.runtime.exists():
 
                 st.write("4aa. Czy całość podłoża wymaga uzbrojenia płytą RP?")
                 default_rp_index = 0 if (flooring_type == "deska lita" and temp_strength_val <= 2) else 1
+                _kotwica("whole_rp")
                 whole_rp = st.radio("Uzbrojenie płytą RP na całej powierzchni:", ["TAK", "NIE"], index=default_rp_index, horizontal=True, key=f"whole_rp_{active_id}")
 
                 st.write("4b. Czy całość podłoża wymaga uzbrojenia matą flizelinową?")
+                _kotwica("whole_fl")
                 whole_fleece = st.radio("Uzbrojenie flizeliną na całej powierzchni:", ["TAK", "NIE"], index=1, horizontal=True, key=f"whole_fl_{active_id}")
 
                 st.write("4bb. Czy całość podłoża wymaga zastosowania maty gumowo-korkowej?")
@@ -5687,6 +5763,7 @@ if __name__ == "__main__" and st.runtime.exists():
         st.info("Ocena ogólna wytrzymałości podłoża: **umiarkowanie mocny** — wartość ustawiona automatycznie dla płytek ceramicznych.")
     else:
         default_strength = st.session_state.get(f"strength_val_slider_{active_id}", 3)
+        _kotwica("strength_val_slider")
         strength_val = st.select_slider("", options=[1, 2, 3, 4, 5], value=default_strength, format_func=lambda x: strength_labels[x], key=f"strength_val_slider_{active_id}")
         if substrate == "masa samorozlewna" or already_levelled == "TAK":
             strength_c_map = {
@@ -5836,7 +5913,7 @@ if __name__ == "__main__" and st.runtime.exists():
         st.session_state["main_generated"] = True
     # Stary komunikat walidacji pokazujemy tylko, gdy nie trwa nowa próba generowania
     if st.session_state.get("validation_error_msg") and not st.session_state.get("main_generated", False):
-        validation_error_box.error(st.session_state.validation_error_msg)
+        pokaz_blad_z_przewijaniem(validation_error_box, st.session_state.validation_error_msg, st.session_state.get("highlight_fields", set()))
 
     if st.session_state.get("main_generated", False):
         masa_error = ""
