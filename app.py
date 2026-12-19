@@ -600,11 +600,21 @@ FULL_D3045 = "* Następnie należy zaaplikować specjalistyczny mostek sczepny z
 FULL_EM140 = "* Na zagruntowaną i wyschniętą powierzchnię przykleić matę flizelinową **WAKOL EM 140** przy użyciu kleju poliuretanowego (szpachla B11, zużycie: 1250 g/m²). Matę dociskać równomiernie wałkiem do podłoża. Montaż okładziny można rozpocząć w momencie, gdy mata jest stabilnie związana z podkładem."
 FULL_TS102 = "* Na zagruntowaną i wyschniętą powierzchnię przykleić matę gumowo-korkową **WAKOL TS 102** przy użyciu kleju poliuretanowego (szpachla B11, zużycie: 1250 g/m²). Matę dociskać równomiernie wałkiem do podłoża. Montaż okładziny można rozpocząć w momencie, gdy mata jest stabilnie związana z podkładem."
 
+def _logo_naglowka():
+    """Logo z pliku w repozytorium (to samo co w Word/PDF), osadzone w stronie – bez zależności od wakol.com."""
+    import os, base64
+    for sciezka in [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'loba_wakol_logo.png'), 'loba_wakol_logo.png']:
+        if os.path.exists(sciezka):
+            with open(sciezka, 'rb') as f:
+                return "data:image/png;base64," + base64.b64encode(f.read()).decode()
+    return None
+
 def insert_header():
-    logo_wakol = "https://www.wakol.com/fileadmin/templates/images/wakol_logo.png"
+    logo_wakol = _logo_naglowka()
+    logo_html = f'<img src="{logo_wakol}" style="width:220px; max-width:100%; height:auto;">' if logo_wakol else '<div style="font-size:22px; font-weight:bold; color:#005293;">Loba-Wakol</div>'
     st.markdown(f"""
     <div style="display: flex; justify-content: space-between; align-items: center; background-color: #f8f9fa; padding: 20px; border-radius: 10px; border: 1px solid #dee2e6;">
-        <div style="flex: 1;"><img src="{logo_wakol}" width="220">
+        <div style="flex: 1;">{logo_html}
             <div style="margin-top: 15px; font-size: 11px; color: #555; line-height: 1.4;">
                 <b>Loba-Wakol Polska Sp. z o.o.</b><br>ul. Sławęcińska 16, Macierzysz | 05-850 Ożarów Mazowiecki<br>tel.: +48 22 436 24 20 | biuro@loba-wakol.pl
             </div>
