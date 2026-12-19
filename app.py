@@ -4641,6 +4641,7 @@ if __name__ == "__main__" and st.runtime.exists():
             st.session_state["input_test_brush_0"] = ""
             for i in range(6):
                 st.session_state[f"p_{i}_0"] = None
+            st.session_state["presso_liczba_0"] = 2
             st.rerun()
     st.markdown("""
         <style>
@@ -5719,10 +5720,21 @@ if __name__ == "__main__" and st.runtime.exists():
         img_mech = st.file_uploader("Zdjęcia z testów mechanicznych:", accept_multiple_files=True, type=["png", "jpg", "jpeg"], key=f"img_mech_{active_id}")
         st.write("**Badanie PressoMess**")
         presso_results = []
-        _presso_cols = st.columns(6)
-        for i in range(6):
-            with _presso_cols[i]:
+        # Na start 2 próby; kolejne (do 6) dodaje się przyciskiem – mniej miejsca na telefonie
+        _presso_klucz = f"presso_liczba_{active_id}"
+        _presso_wypelnione = max([i + 1 for i in range(6) if st.session_state.get(f"p_{i}_{active_id}") is not None] or [0])
+        _presso_n = min(6, max(2, st.session_state.get(_presso_klucz, 2), _presso_wypelnione))
+        st.session_state[_presso_klucz] = _presso_n
+        for i in range(_presso_n):
+            if i % 3 == 0:
+                _presso_cols = st.columns(3)  # nowy wiersz co 3 próby – na telefonie kolejność 1, 2, 3…
+            with _presso_cols[i % 3]:
                 presso_results.append(st.number_input(f"Próba {i+1} (N/mm²)", min_value=0.0, step=0.1, format="%.2f", key=f"p_{i}_{active_id}", value=None))
+        presso_results += [None] * (6 - _presso_n)
+        if _presso_n < 6:
+            def _dodaj_probe(klucz=_presso_klucz):
+                st.session_state[klucz] = min(6, st.session_state.get(klucz, 2) + 1)
+            st.button("➕ Dodaj kolejną próbę", key=f"presso_dodaj_{active_id}", on_click=_dodaj_probe)
         img_presso = st.file_uploader("Zdjęcia - PressoMess:", accept_multiple_files=True, type=["png", "jpg", "jpeg"], key=f"img_presso_{active_id}")
     else:
         test_hammer = ""
