@@ -424,9 +424,30 @@ def info_bulb(key: str, title: str, description: str, image_path = None, help_to
     st.markdown(
         """
         <style>
-        div[data-testid="stPopoverBody"] {
-            min-width: 580px !important;
-            max-width: 750px !important;
+        /* Komputer: szerokie okienko, zdjęcie obok tekstu */
+        @media (min-width: 768px) {
+            div[data-testid="stPopoverBody"] {
+                min-width: 580px !important;
+                max-width: 750px !important;
+            }
+        }
+        /* Telefon: okienko mieści się w ekranie, najpierw tekst, potem mniejsze zdjęcie */
+        @media (max-width: 767px) {
+            div[data-testid="stPopoverBody"] {
+                min-width: 0 !important;
+                max-width: 94vw !important;
+            }
+            div[data-testid="stPopoverBody"] div[data-testid="stHorizontalBlock"] {
+                flex-direction: column-reverse !important;
+            }
+            div[data-testid="stPopoverBody"] img {
+                max-height: 32vh !important;
+                width: auto !important;
+                max-width: 100% !important;
+                object-fit: contain !important;
+                margin: 0 auto !important;
+                display: block !important;
+            }
         }
         </style>
         """,
