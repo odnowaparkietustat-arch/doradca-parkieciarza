@@ -1461,7 +1461,11 @@ def should_skip_d3045(dane):
         is_osb = (dane.get('substrate') == "podłoże z płyty OSB")
         if is_pu_primer or is_ceramic or is_wood or is_osb:
             skip = False
-            
+
+    # Wyjątek: bariera D 3080 + siatka zaszpachlowana masą z plastyfikatorem → bez mostka D 3045
+    if 'D 3080' in dane.get('written_texts', set()) and dane.get('leveling_mesh') == "z siatką":
+        skip = True
+
     return skip
 
 def render_szpachlowanie_po_gruntowaniu(dane, rep):
